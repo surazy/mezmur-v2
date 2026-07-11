@@ -195,11 +195,49 @@ export function MezmurProvider({ children }: { children: ReactNode }) {
   const searchMezmurs = (query: string): Mezmur[] => {
     if (!query.trim()) return [];
     const lowercaseQuery = query.toLowerCase();
-    return [...mezmurs, ...userMezmurs].filter(m =>
-      m.title.toLowerCase().includes(lowercaseQuery) ||
-      m.description.toLowerCase().includes(lowercaseQuery) ||
-      m.lyrics.toLowerCase().includes(lowercaseQuery)
-    );
+    
+    const matches = [...mezmurs, ...userMezmurs].filter(m => {
+      const title = m.title?.toLowerCase() || '';
+      const description = m.description?.toLowerCase() || '';
+      const lyrics = m.lyrics?.toLowerCase() || '';
+      const content = m.content?.toLowerCase() || '';
+      
+      return title.includes(lowercaseQuery) ||
+             description.includes(lowercaseQuery) ||
+             lyrics.includes(lowercaseQuery) ||
+             content.includes(lowercaseQuery);
+    });
+
+    return matches.sort((a, b) => {
+      const getScore = (m: Mezmur) => {
+        const title = m.title?.toLowerCase() || '';
+        const description = m.description?.toLowerCase() || '';
+        const lyrics = m.lyrics?.toLowerCase() || '';
+        const content = m.content?.toLowerCase() || '';
+        
+        let score = 0;
+        
+        if (title === lowercaseQuery) {
+          score += 100;
+        } else if (title.startsWith(lowercaseQuery)) {
+          score += 80;
+        } else if (title.includes(lowercaseQuery)) {
+          score += 50;
+        }
+        
+        if (description.includes(lowercaseQuery)) {
+          score += 10;
+        }
+        
+        if (lyrics.includes(lowercaseQuery) || content.includes(lowercaseQuery)) {
+          score += 5;
+        }
+        
+        return score;
+      };
+      
+      return getScore(b) - getScore(a);
+    });
   };
 
   const isFavorite = (mezmurId: string): boolean => {

@@ -9,6 +9,7 @@ import {
   Modal,
   Keyboard
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,12 +23,21 @@ interface SearchOverlayProps {
   onMezmurPress: (mezmur: Mezmur) => void;
 }
 
+const RECENT_SEARCHES_KEY = 'recent_searches_list';
+
 export default function SearchOverlay({ visible, onClose, onMezmurPress }: SearchOverlayProps) {
   const { colors } = useTheme();
-  const { searchMezmurs } = useMezmur();
+  const { searchMezmurs, mezmurs, userMezmurs } = useMezmur();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Mezmur[]>([]);
+  const [recentSearches, setRecentSearches] = useState<Mezmur[]>([]);
+
+  useEffect(() => {
+    if (visible) {
+      loadRecentSearches();
+    }
+  }, [visible, mezmurs, userMezmurs]);
 
   useEffect(() => {
     if (query.trim()) {
@@ -38,6 +48,47 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
     }
   }, [query, searchMezmurs]);
 
+  const loadRecentSearches = async () => {
+    try {
+      const stored = await AsyncStorage.getItem(RECENT_SEARCHES_KEY);
+      if (stored) {
+        const ids: string[] = JSON.parse(stored);
+        const allMezmurs = [...mezmurs, ...userMezmurs];
+        const loaded = ids
+          .map(id => allMezmurs.find(m => m.id === id))
+          .filter((m): m is Mezmur => !!m);
+        setRecentSearches(loaded);
+      } else {
+        setRecentSearches([]);
+      }
+    } catch (error) {
+      console.error('Error loading recent searches:', error);
+    }
+  };
+
+  const saveToRecentSearches = async (id: string) => {
+    try {
+      const stored = await AsyncStorage.getItem(RECENT_SEARCHES_KEY);
+      let ids: string[] = stored ? JSON.parse(stored) : [];
+      ids = ids.filter(x => x !== id);
+      ids.unshift(id);
+      ids = ids.slice(0, 10);
+      await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(ids));
+      await loadRecentSearches();
+    } catch (error) {
+      console.error('Error saving recent search:', error);
+    }
+  };
+
+  const clearRecentSearches = async () => {
+    try {
+      await AsyncStorage.removeItem(RECENT_SEARCHES_KEY);
+      setRecentSearches([]);
+    } catch (error) {
+      console.error('Error clearing recent searches:', error);
+    }
+  };
+
   const handleClose = () => {
     setQuery('');
     setResults([]);
@@ -45,7 +96,8 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
     onClose();
   };
 
-  const handleMezmurPress = (mezmur: Mezmur) => {
+  const handleMezmurPress = async (mezmur: Mezmur) => {
+    await saveToRecentSearches(mezmur.id);
     handleClose();
     onMezmurPress(mezmur);
   };
@@ -56,6 +108,20 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
       number={index + 1}
       onPress={() => handleMezmurPress(item)}
     />
+  );
+
+  const renderRecentItem = ({ item }: { item: Mezmur }) => (
+    <TouchableOpacity
+      style={styles.recentItem}
+      onPress={() => handleMezmurPress(item)}
+      activeOpacity={0.7}
+    >
+      <MaterialIcons name="history" size={20} color={colors.textSecondary} style={styles.recentIcon} />
+      <Text style={[styles.recentItemText, { color: colors.text }]} numberOfLines={1}>
+        {item.title}
+      </Text>
+      <MaterialIcons name="chevron-right" size={20} color={colors.textSecondary} />
+    </TouchableOpacity>
   );
 
   return (
@@ -106,6 +172,21 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
               </View>
             }
           />
+        ) : recentSearches.length > 0 ? (
+          <View style={styles.recentContainer}>
+            <View style={styles.recentHeader}>
+              <Text style={[styles.recentTitle, { color: colors.text }]}>Recent Searches</Text>
+              <TouchableOpacity onPress={clearRecentSearches}>
+                <Text style={[styles.clearText, { color: colors.primary }]}>Clear All</Text>
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={recentSearches}
+              renderItem={renderRecentItem}
+              keyExtractor={(item) => `recent_${item.id}`}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
         ) : (
           <View style={styles.emptyState}>
             <MaterialIcons name="search" size={48} color={colors.textSecondary} />
@@ -165,5 +246,37 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
     marginTop: 16,
+  },
+  recentContainer: {
+    flex: 1,
+    paddingTop: 16,
+  },
+  recentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginBottom: 12,
+  },
+  recentTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  clearText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  recentItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  recentIcon: {
+    marginRight: 14,
+  },
+  recentItemText: {
+    fontSize: 16,
+    flex: 1,
   },
 });
