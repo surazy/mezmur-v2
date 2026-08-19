@@ -5,6 +5,7 @@ import { Animated, Platform, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
+import { Strings } from '@/constants/strings';
 
 function BouncyIcon({ name, color, size, focused }: any) {
   const scale = useRef(new Animated.Value(1)).current;
@@ -101,7 +102,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: 'መዝሙሮች',
+            title: Strings.tabs.mezmurs,
             tabBarIcon: ({ color, size, focused }) => (
               <BouncyIcon name="music-note" color={color} size={size} focused={focused} />
             ),
@@ -111,7 +112,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="favorites"
           options={{
-            title: 'ተወዳጆች',
+            title: Strings.tabs.favorites,
             tabBarIcon: ({ color, size, focused }) => (
               <BouncyIcon name="favorite" color={color} size={size} focused={focused} />
             ),
@@ -121,7 +122,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="manage"
           options={{
-            title: 'አስተዳደር',
+            title: Strings.tabs.manage,
             tabBarIcon: ({ color, size, focused }) => (
               <BouncyIcon name="settings" color={color} size={size} focused={focused} />
             ),

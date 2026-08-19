@@ -1,7 +1,7 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Platform } from 'react-native';
+
 import { Mezmur } from '@/types';
 import { Asset } from 'expo-asset';
 
@@ -306,16 +306,14 @@ export class PDFService {
     `;
   }
 
-  static async exportSingleMezmur(
-    mezmur: Mezmur,
-    options: PDFExportOptions = {}
+  private static async generatePDF(
+    html: string,
+    fileName: string
   ): Promise<{ success: boolean; uri?: string; error?: string }> {
     try {
-      const html = this.generateSingleMezmurHTML(mezmur, options);
-
-      const { uri } = await Print.printToFileAsync({
+      const { base64 } = await Print.printToFileAsync({
         html,
-        base64: false,
+        base64: true,
         margins: {
           left: 20,
           top: 20,
@@ -324,9 +322,14 @@ export class PDFService {
         },
       });
 
+      const uri = `${FileSystem.documentDirectory}${fileName}`;
+      await FileSystem.writeAsStringAsync(uri, base64!, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
       return { success: true, uri };
     } catch (error) {
-      console.error('Error exporting single mezmur:', error);
+      console.error('Error generating PDF:', error);
       return {
         success: false,
         error: 'Failed to generate PDF. Please try again.'
@@ -334,37 +337,26 @@ export class PDFService {
     }
   }
 
+  static async exportSingleMezmur(
+    mezmur: Mezmur,
+    options: PDFExportOptions = {}
+  ): Promise<{ success: boolean; uri?: string; error?: string }> {
+    const html = this.generateSingleMezmurHTML(mezmur, options);
+    const fileName = this.generateFileName(mezmur);
+    return this.generatePDF(html, fileName);
+  }
+
   static async exportMultipleMezmurs(
     mezmurs: Mezmur[],
     title: string,
     options: PDFExportOptions = {}
   ): Promise<{ success: boolean; uri?: string; error?: string }> {
-    try {
-      if (mezmurs.length === 0) {
-        return { success: false, error: 'No mezmurs selected for export.' };
-      }
-
-      const html = this.generateMultipleMezmurasHTML(mezmurs, title, options);
-
-      const { uri } = await Print.printToFileAsync({
-        html,
-        base64: false,
-        margins: {
-          left: 20,
-          top: 20,
-          right: 20,
-          bottom: 20,
-        },
-      });
-
-      return { success: true, uri };
-    } catch (error) {
-      console.error('Error exporting multiple mezmurs:', error);
-      return {
-        success: false,
-        error: 'Failed to generate PDF. Please try again.'
-      };
+    if (mezmurs.length === 0) {
+      return { success: false, error: 'No mezmurs selected for export.' };
     }
+    const html = this.generateMultipleMezmurasHTML(mezmurs, title, options);
+    const fileName = this.generateFileName(mezmurs);
+    return this.generatePDF(html, fileName);
   }
 
   static async sharePDF(uri: string): Promise<{ success: boolean; error?: string }> {
@@ -411,10 +403,8 @@ export class PDFService {
         return result;
       }
 
-      // Share the generated PDF
       const shareResult = await this.sharePDF(result.uri!);
 
-      // Clean up the temporary file after sharing
       try {
         await FileSystem.deleteAsync(result.uri!, { idempotent: true });
       } catch (cleanupError) {

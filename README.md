@@ -1,4 +1,15 @@
+# ፈለገ መዝሙራት (Felege Mezmur)
 
+A mobile app for browsing, searching, and managing Ethiopian Orthodox Christian hymns (mezmurs). Built with Expo and React Native.
+
+## Tech Stack
+
+- **Expo SDK 56** + **Expo Router** (file-based routing)
+- **React 19** + **React Native 0.85**
+- **Supabase** (backend/database)
+- **AsyncStorage** (local persistence)
+- **TypeScript** (strict mode)
+- **Moti + Reanimated** (animations)
 
 ## Getting Started
 
@@ -6,13 +17,18 @@
 
 ```bash
 npm install
-# or
-yarn install
 ```
 
-### 2. Start the Project
+### 2. Set Up Environment
 
-- Start the development server (choose your platform):
+Create a `.env` file in the project root:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 3. Start the Project
 
 ```bash
 npm run start         # Start Expo development server
@@ -21,53 +37,50 @@ npm run ios           # Launch iOS simulator
 npm run web           # Start the web version
 ```
 
-- Reset the project (clear cache, etc.):
-
-```bash
-npm run reset-project
-```
-
-### 3. Lint the Code
+### 4. Lint the Code
 
 ```bash
 npm run lint
 ```
 
-## Main Dependencies
+### 5. Run Tests
 
-- React Native: 0.79.4
-- React: 19.0.0
-- Expo: ~53.0.12
-- Expo Router: ~5.1.0
-- Supabase: ^2.50.0
-- Other commonly used libraries:  
-  - @expo/vector-icons  
-  - react-native-paper  
-  - react-native-calendars  
-  - lottie-react-native  
-  - react-native-webview  
-  - and more
+```bash
+npm test
+```
 
-For a full list of dependencies, see [package.json](./package.json).
+## Project Structure
 
-## Development Tools
+```
+app/                    # File-based routes (Expo Router)
+  (tabs)/               # Tab navigation (Home, Favorites, Manage)
+  category/             # Category detail screen
+  mezmur/               # Mezmur reader with swipe navigation
+components/ui/          # Reusable UI components
+contexts/               # React Context providers (Theme, Mezmur, Onboarding)
+hooks/                  # Custom hooks
+services/               # Data layer (Supabase, Storage, Sync, PDF)
+constants/              # App constants and color palette
+types/                  # TypeScript type definitions
+```
 
-- TypeScript: ~5.8.3
-- ESLint: ^9.25.0
-- @babel/core: ^7.25.2
+## Features
 
-## Contributing
+- Browse mezmurs by 16 Ethiopian Orthodox categories
+- Full-text search with recent search history
+- Favorites with reorder support
+- PDF export with watermark
+- Light/dark/auto theme
+- Offline-first with Supabase sync
+- User-created mezmurs
+- Animated onboarding flow
 
-1. Fork this repository
-2. Create a new branch (`git checkout -b main`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
+## Development
+
+```bash
+npm run reset-project   # Clear cache and reset project
+```
 
 ## License
 
-This project is private ("private": true). For collaboration inquiries, please contact the author.
-
----
-
-# newmezmur-app
+Private project. For collaboration inquiries, contact the author.

@@ -10,7 +10,8 @@ import {
   ActivityIndicator,
   FlatList,
   Dimensions,
-  ListRenderItemInfo
+  ListRenderItemInfo,
+  Share
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -21,6 +22,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 import { useMezmur } from '@/hooks/useMezmur';
 import { Mezmur } from '@/types';
 import { PDFService } from '@/services/pdfService';
+import { Strings } from '@/constants/strings';
 
 export default function MezmurDetailPage() {
   const { colors, settings, updateSettings } = useTheme();
@@ -111,25 +113,12 @@ export default function MezmurDetailPage() {
   const handleShare = async () => {
     if (!mezmur) return;
 
-    setExportingPDF(true);
     try {
-      const result = await PDFService.exportAndShare(
-        mezmur,
-        undefined,
-        {
-          fontSize: settings.fontSize,
-          darkMode: settings.themeMode === 'dark'
-        }
-      );
-
-      if (!result.success) {
-        Alert.alert('Export Error', result.error || 'Failed to export PDF');
-      }
+      await Share.share({
+        message: `${mezmur.title}\n\n${mezmur.lyrics}`,
+      });
     } catch (error) {
-      console.error('PDF export error:', error);
-      Alert.alert('Export Error', 'An unexpected error occurred while exporting PDF');
-    } finally {
-      setExportingPDF(false);
+      console.error('Share error:', error);
     }
   };
 
@@ -148,11 +137,11 @@ export default function MezmurDetailPage() {
       );
 
       if (!result.success) {
-        Alert.alert('Export Error', result.error || 'Failed to export PDF');
+        Alert.alert(Strings.pdf.exportError, result.error || Strings.pdf.failedExport);
       }
     } catch (error) {
       console.error('PDF export error:', error);
-      Alert.alert('Export Error', 'An unexpected error occurred while exporting PDF');
+      Alert.alert(Strings.pdf.exportError, Strings.pdf.unexpectedError);
     } finally {
       setExportingPDF(false);
     }
@@ -220,10 +209,10 @@ export default function MezmurDetailPage() {
             {currentMezmur.isUserAdded && (
               <>
                 <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-                  Source:
+                  {Strings.mezmur.source}
                 </Text>
                 <Text style={[styles.infoValue, { color: colors.accent }]}>
-                  User Added
+                  {Strings.mezmur.userAdded}
                 </Text>
               </>
             )}
@@ -239,7 +228,7 @@ export default function MezmurDetailPage() {
         <View style={styles.notFound}>
           <MaterialIcons name="music-off" size={64} color={colors.textSecondary} />
           <Text style={[styles.notFoundText, { color: colors.text }]}>
-            Mezmur not found
+            {Strings.mezmur.notFound}
           </Text>
         </View>
       </View>
@@ -320,7 +309,7 @@ export default function MezmurDetailPage() {
             </TouchableOpacity>
             <View style={styles.audioInfo}>
               <Text style={[styles.audioText, { color: colors.text }]}>
-                {isPlaying ? 'Playing...' : 'Tap to play'}
+                {isPlaying ? Strings.mezmur.playing : Strings.mezmur.tapToPlay}
               </Text>
               {activeMezmur.audio_duration && (
                 <Text style={[styles.audioDuration, { color: colors.textSecondary }]}>

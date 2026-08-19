@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -18,9 +18,8 @@ import { Mezmur } from '@/types';
 
 export default function MyMezmurasPage() {
   const { colors } = useTheme();
-  const { userMezmurs, deleteUserMezmur, reorderUserMezmurs } = useMezmur();
+  const { userMezmurs, deleteUserMezmur } = useMezmur();
   const insets = useSafeAreaInsets();
-  const [reorderMode, setReorderMode] = useState(false);
 
   const showWebAlert = (title: string, message: string, buttons?: any[]) => {
     if (Platform.OS === 'web') {
@@ -34,8 +33,6 @@ export default function MyMezmurasPage() {
   };
 
   const handleMezmurPress = (mezmur: Mezmur) => {
-    if (reorderMode) return;
-    
     router.push({
       pathname: '/mezmur/[id]',
       params: { id: mezmur.id }
@@ -57,42 +54,19 @@ export default function MyMezmurasPage() {
     );
   };
 
-  const toggleReorderMode = () => {
-    setReorderMode(!reorderMode);
-  };
-
-  const handleMoveUp = async (index: number) => {
-    if (index > 0) {
-      await reorderUserMezmurs(index, index - 1);
-    }
-  };
-
-  const handleMoveDown = async (index: number) => {
-    if (index < userMezmurs.length - 1) {
-      await reorderUserMezmurs(index, index + 1);
-    }
-  };
-
   const renderMezmur = ({ item, index }: { item: Mezmur; index: number }) => (
     <View style={styles.mezmurContainer}>
       <MezmurListItem
         mezmur={item}
         number={index + 1}
         onPress={() => handleMezmurPress(item)}
-        showReorderControls={reorderMode}
-        onMoveUp={() => handleMoveUp(index)}
-        onMoveDown={() => handleMoveDown(index)}
-        canMoveUp={index > 0}
-        canMoveDown={index < userMezmurs.length - 1}
       />
-      {!reorderMode && (
-        <TouchableOpacity
-          style={[styles.deleteButton, { backgroundColor: colors.notification }]}
-          onPress={() => handleDeleteMezmur(item)}
-        >
-          <MaterialIcons name="delete" size={20} color="white" />
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity
+        style={[styles.deleteButton, { backgroundColor: colors.notification }]}
+        onPress={() => handleDeleteMezmur(item)}
+      >
+        <MaterialIcons name="delete" size={20} color="white" />
+      </TouchableOpacity>
     </View>
   );
 
@@ -126,24 +100,8 @@ export default function MyMezmurasPage() {
             >
               <MaterialIcons name="add" size={24} color="white" />
             </TouchableOpacity>
-            
-            <TouchableOpacity 
-              onPress={toggleReorderMode}
-              style={[styles.actionButton, reorderMode && { backgroundColor: 'rgba(255,255,255,0.2)' }]}
-            >
-              <MaterialIcons name="swap-vert" size={24} color="white" />
-            </TouchableOpacity>
           </View>
         </View>
-
-        {/* Mode Indicator */}
-        {reorderMode && (
-          <View style={styles.modeBar}>
-            <Text style={styles.modeText}>
-              Reorder Mode - Use arrows to rearrange your mezmurs
-            </Text>
-          </View>
-        )}
       </View>
 
       {/* Content */}

@@ -12,6 +12,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import { useMezmur } from '@/hooks/useMezmur';
+import { Strings } from '@/constants/strings';
 
 
 interface ManageSectionProps {
@@ -77,7 +78,7 @@ export default function ManagePage() {
             { color: colors.background === '#000000' ? '#000' : 'white' },
           ]}
         >
-          Manage
+          {Strings.manage.headerTitle}
         </Text>
         <Text
           style={[
@@ -90,7 +91,7 @@ export default function ManagePage() {
             },
           ]}
         >
-          Settings & Content
+          {Strings.manage.headerSubtitle}
         </Text>
       </View>
 
@@ -101,7 +102,7 @@ export default function ManagePage() {
       >
         {/* MY CONTENT */}
         <View style={styles.group}>
-          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>MY CONTENT</Text>
+          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.myContent}</Text>
           {/* <ManageSection
             title="Favorites"
             icon="favorite"
@@ -110,7 +111,7 @@ export default function ManagePage() {
             color="#FFD700"
           /> */}
           <ManageSection
-            title="My Mezmurs"
+            title={Strings.manage.myMezmurs}
             icon="person"
             count={userMezmurs.length}
             onPress={handleUserMezmursPress}
@@ -120,14 +121,9 @@ export default function ManagePage() {
 
         {/* SETTINGS */}
         <View style={styles.group}>
-          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>SETTINGS</Text>
+          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.settings}</Text>
           <ManageSection
-            title={`Theme: ${settings.themeMode === 'auto'
-              ? 'Auto'
-              : settings.themeMode === 'dark'
-                ? 'Dark'
-                : 'Light'
-              }`}
+            title={`${Strings.manage.themePrefix}: ${settings.themeMode === 'auto' ? Strings.manage.themeAuto : settings.themeMode === 'dark' ? Strings.manage.themeDark : Strings.manage.themeLight}`}
             icon="palette"
             onPress={handleThemePress}
             color="#FFD700"
@@ -136,7 +132,7 @@ export default function ManagePage() {
 
         {/* SOCIAL */}
         <View style={styles.group}>
-          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>CONNECT WITH US</Text>
+          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.connectWithUs}</Text>
           <View
             style={[
               styles.socialMediaContainer,
@@ -174,8 +170,8 @@ export default function ManagePage() {
 
         {/* ABOUT */}
         <View style={styles.group}>
-          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>INFORMATION</Text>
-          <ManageSection title="About" icon="info" onPress={handleAboutPress} color="#FFD700" />
+          <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.information}</Text>
+          <ManageSection title={Strings.manage.about} icon="info" onPress={handleAboutPress} color="#FFD700" />
         </View>
       </ScrollView>
 

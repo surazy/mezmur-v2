@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Platform,
-  Alert
+  Alert,
+  Share
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -18,10 +19,11 @@ import MezmurListItem from '@/components/ui/MezmurListItem';
 import { Mezmur } from '@/types';
 import { SupabaseService } from '@/services/supabaseService';
 import { PDFService } from '@/services/pdfService';
+import { Strings } from '@/constants/strings';
 
 export default function CategoryPage() {
   const { colors, settings } = useTheme();
-  const { getMezmursByCategory, reorderMezmurs } = useMezmur();
+  const { getMezmursByCategory } = useMezmur();
   const insets = useSafeAreaInsets();
   const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
 
@@ -29,20 +31,11 @@ export default function CategoryPage() {
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionMode, setSelectionMode] = useState(false);
-  const [reorderMode, setReorderMode] = useState(false);
   const [exportingPDF, setExportingPDF] = useState(false);
 
   useEffect(() => {
     loadCategoryMezmurs();
   }, [id]);
-
-  // Refresh mezmurs when context changes (for reordering)
-  useEffect(() => {
-    if (id) {
-      const categoryMezmurs = getMezmursByCategory(id as any);
-      setMezmurs(categoryMezmurs);
-    }
-  }, [getMezmursByCategory, id]);
 
   const loadCategoryMezmurs = async () => {
     setLoading(true);
@@ -70,9 +63,6 @@ export default function CategoryPage() {
   const handleMezmurPress = (mezmur: Mezmur) => {
     if (selectionMode) {
       toggleSelection(mezmur.id);
-    } else if (reorderMode) {
-      // Do nothing in reorder mode
-      return;
     } else {
       router.push({
         pathname: '/mezmur/[id]',
@@ -100,82 +90,33 @@ export default function CategoryPage() {
   const toggleSelectionMode = () => {
     setSelectionMode(!selectionMode);
     setSelectedIds([]);
-    if (reorderMode) setReorderMode(false);
-  };
-
-  const toggleReorderMode = () => {
-    setReorderMode(!reorderMode);
-    if (selectionMode) {
-      setSelectionMode(false);
-      setSelectedIds([]);
-    }
-  };
-
-  const handleMoveUp = async (index: number) => {
-    if (index > 0) {
-      console.log(`🔼 Moving mezmur up: ${index} → ${index - 1}`);
-      try {
-        await reorderMezmurs(id as any, index, index - 1);
-        // The context will update and useEffect will refresh the local state
-      } catch (error) {
-        console.error('Error moving mezmur up:', error);
-        Alert.alert('Error', 'Failed to reorder mezmur. Please try again.');
-      }
-    }
-  };
-
-  const handleMoveDown = async (index: number) => {
-    if (index < mezmurs.length - 1) {
-      console.log(`🔽 Moving mezmur down: ${index} → ${index + 1}`);
-      try {
-        await reorderMezmurs(id as any, index, index + 1);
-        // The context will update and useEffect will refresh the local state
-      } catch (error) {
-        console.error('Error moving mezmur down:', error);
-        Alert.alert('Error', 'Failed to reorder mezmur. Please try again.');
-      }
-    }
   };
 
   const handleShare = async () => {
     if (selectedIds.length === 0) {
-      Alert.alert('No Selection', 'Please select mezmurs to export');
+      Alert.alert(Strings.pdf.noSelection, Strings.pdf.selectToExport);
       return;
     }
 
-    setExportingPDF(true);
     try {
-      // Get selected mezmurs
       const selectedMezmurs = mezmurs.filter(m => selectedIds.includes(m.id));
       const categoryName = decodeURIComponent(name || 'Category');
+      const message = selectedMezmurs.map(m => `${m.title}\n\n${m.lyrics}`).join('\n\n---\n\n');
 
-      const result = await PDFService.exportAndShare(
-        selectedMezmurs,
-        `${categoryName} - መዝሙራት`,
-        {
-          fontSize: settings.fontSize,
-          darkMode: settings.themeMode === 'dark'
-        }
-      );
+      await Share.share({
+        message: `${categoryName}\n\n${message}`,
+      });
 
-      if (result.success) {
-        // Exit selection mode after successful export
-        setSelectionMode(false);
-        setSelectedIds([]);
-      } else {
-        Alert.alert('Export Error', result.error || 'Failed to export PDF');
-      }
+      setSelectionMode(false);
+      setSelectedIds([]);
     } catch (error) {
-      console.error('PDF export error:', error);
-      Alert.alert('Export Error', 'An unexpected error occurred while exporting PDF');
-    } finally {
-      setExportingPDF(false);
+      console.error('Share error:', error);
     }
   };
 
   const handleExportPDF = async () => {
     if (selectedIds.length === 0) {
-      Alert.alert('No Selection', 'Please select mezmurs to export');
+      Alert.alert(Strings.pdf.noSelection, Strings.pdf.selectToExport);
       return;
     }
 
@@ -199,11 +140,11 @@ export default function CategoryPage() {
         setSelectionMode(false);
         setSelectedIds([]);
       } else {
-        Alert.alert('Export Error', result.error || 'Failed to export PDF');
+        Alert.alert(Strings.pdf.exportError, result.error || Strings.pdf.failedExport);
       }
     } catch (error) {
       console.error('PDF export error:', error);
-      Alert.alert('Export Error', 'An unexpected error occurred while exporting PDF');
+      Alert.alert(Strings.pdf.exportError, Strings.pdf.unexpectedError);
     } finally {
       setExportingPDF(false);
     }
@@ -223,11 +164,6 @@ export default function CategoryPage() {
           setSelectedIds(prev => prev.filter(id => id !== item.id));
         }
       }}
-      showReorderControls={reorderMode}
-      onMoveUp={() => handleMoveUp(index)}
-      onMoveDown={() => handleMoveDown(index)}
-      canMoveUp={index > 0}
-      canMoveDown={index < mezmurs.length - 1}
     />
   );
 
@@ -252,22 +188,11 @@ export default function CategoryPage() {
               {decodeURIComponent(name || '')}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {mezmurs.length} መዝሙራት
+              {Strings.category.mezmurCount(mezmurs.length)}
             </Text>
           </View>
 
           <View style={styles.headerActions}>
-            <TouchableOpacity
-              onPress={toggleReorderMode}
-              style={[styles.actionButton, reorderMode && { backgroundColor: 'rgba(255,255,255,0.2)' }]}
-            >
-              <MaterialIcons
-                name="swap-vert"
-                size={24}
-                color="white"
-              />
-            </TouchableOpacity>
-
             <TouchableOpacity
               onPress={toggleSelectionMode}
               style={[styles.actionButton, selectionMode && { backgroundColor: 'rgba(255,255,255,0.2)' }]}
@@ -282,17 +207,12 @@ export default function CategoryPage() {
         </View>
 
         {/* Mode Indicators */}
-        {(selectionMode || reorderMode) && (
+        {selectionMode && (
           <View style={styles.modeBar}>
-            {reorderMode && (
-              <Text style={styles.modeText}>
-                Reorder Mode - Use arrows to rearrange
-              </Text>
-            )}
-            {selectionMode && selectedIds.length > 0 && (
+            {selectedIds.length > 0 && (
               <>
                 <Text style={styles.selectionText}>
-                  {selectedIds.length} selected
+                  {Strings.selection.selected(selectedIds.length)}
                 </Text>
                 <View style={styles.selectionActions}>
                   <TouchableOpacity onPress={handleSelectAll} style={styles.selectionAction}>
@@ -328,7 +248,7 @@ export default function CategoryPage() {
         <View style={styles.loading}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-            Loading mezmurs...
+            {Strings.loading.mezmurs}
           </Text>
         </View>
       ) : (
@@ -342,10 +262,10 @@ export default function CategoryPage() {
             <View style={styles.emptyState}>
               <MaterialIcons name="music-off" size={64} color={colors.textSecondary} />
               <Text style={[styles.emptyText, { color: colors.text }]}>
-                No mezmurs found in this category
+                {Strings.category.emptyTitle}
               </Text>
               <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
-                Sync to download new content
+                {Strings.category.emptySubtitle}
               </Text>
             </View>
           }

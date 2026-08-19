@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface OnboardingContextType {
   hasSeenOnboarding: boolean;
+  loading: boolean;
   showSplash: boolean;
   completeOnboarding: () => void;
   hideSplash: () => void;
@@ -47,13 +48,10 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     setShowSplash(false);
   };
 
-  if (loading) {
-    return null; // Return nothing while loading
-  }
-
   return (
     <OnboardingContext.Provider value={{
       hasSeenOnboarding,
+      loading,
       showSplash,
       completeOnboarding,
       hideSplash

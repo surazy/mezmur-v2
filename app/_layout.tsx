@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { MezmurProvider } from '@/contexts/MezmurContext';
 import { OnboardingProvider, OnboardingContext } from '@/contexts/OnboardingContext';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import OnboardingFlow from '@/components/ui/OnboardingFlow';
 import WelcomeSplash from '@/components/ui/WelcomeSplash';
 
@@ -12,7 +13,7 @@ import WelcomeSplash from '@/components/ui/WelcomeSplash';
 SplashScreen.preventAutoHideAsync();
 
 function AppContent() {
-  const { hasSeenOnboarding, showSplash, completeOnboarding, hideSplash } = useContext(OnboardingContext)!;
+  const { hasSeenOnboarding, loading, showSplash, completeOnboarding, hideSplash } = useContext(OnboardingContext)!;
 
   useEffect(() => {
     // Hide the system splash screen after a short delay
@@ -22,20 +23,17 @@ function AppContent() {
     return () => clearTimeout(timer);
   }, []);
 
-  // If user hasn't completed onboarding yet
-  if (!hasSeenOnboarding) {
-    return <OnboardingFlow onComplete={completeOnboarding} />;
-  }
-
   return (
     <>
-      {/* Main App */}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="light" />
 
-      {/* Overlay Splash */}
+      {!loading && !hasSeenOnboarding && (
+        <OnboardingFlow onComplete={completeOnboarding} />
+      )}
+
       {showSplash && <WelcomeSplash onComplete={hideSplash} />}
     </>
   );
@@ -43,12 +41,14 @@ function AppContent() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <MezmurProvider>
-        <OnboardingProvider>
-          <AppContent />
-        </OnboardingProvider>
-      </MezmurProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <MezmurProvider>
+          <OnboardingProvider>
+            <AppContent />
+          </OnboardingProvider>
+        </MezmurProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

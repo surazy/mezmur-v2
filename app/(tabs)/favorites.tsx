@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
+import { Strings } from '@/constants/strings';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import { useMezmur } from '@/hooks/useMezmur';
@@ -80,7 +81,7 @@ export default function FavoritesPage() {
 
   const handleExportPDF = async () => {
     if (selectedIds.length === 0) {
-      Alert.alert('No Selection', 'Please select mezmurs to export');
+      Alert.alert(Strings.pdf.noSelection, Strings.pdf.selectToExport);
       return;
     }
 
@@ -102,11 +103,11 @@ export default function FavoritesPage() {
         setSelectionMode(false);
         setSelectedIds([]);
       } else {
-        Alert.alert('Export Error', result.error || 'Failed to export PDF');
+        Alert.alert(Strings.pdf.exportError, result.error || Strings.pdf.failedExport);
       }
     } catch (error) {
       console.error('PDF export error:', error);
-      Alert.alert('Export Error', 'An unexpected error occurred while exporting PDF');
+      Alert.alert(Strings.pdf.exportError, Strings.pdf.unexpectedError);
     } finally {
       setExportingPDF(false);
     }
@@ -167,10 +168,10 @@ export default function FavoritesPage() {
 
           <View style={styles.headerText}>
             <Text style={styles.headerTitle}>
-              Favorites
+              {Strings.favorites.headerTitle}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {sortedFavorites.length} favorite mezmurs
+              {Strings.favorites.count(sortedFavorites.length)}
             </Text>
           </View>
 
@@ -206,13 +207,13 @@ export default function FavoritesPage() {
           <View style={styles.modeBar}>
             {reorderMode && (
               <Text style={styles.modeText}>
-                Reorder Mode - Use arrows to rearrange favorites
+                {Strings.favorites.reorderHint}
               </Text>
             )}
             {selectionMode && selectedIds.length > 0 && (
               <>
                 <Text style={styles.selectionText}>
-                  {selectedIds.length} selected
+                  {Strings.selection.selected(selectedIds.length)}
                 </Text>
                 <View style={styles.selectionActions}>
                   <TouchableOpacity onPress={handleSelectAll} style={styles.selectionAction}>
@@ -252,10 +253,10 @@ export default function FavoritesPage() {
           <View style={styles.emptyState}>
             <MaterialIcons name="favorite-border" size={64} color={colors.textSecondary} />
             <Text style={[styles.emptyText, { color: colors.text }]}>
-              No favorite mezmurs yet
+              {Strings.favorites.emptyTitle}
             </Text>
             <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
-              Tap the heart icon on any mezmur to add it to your favorites
+              {Strings.favorites.emptySubtitle}
             </Text>
           </View>
         }
