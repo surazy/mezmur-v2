@@ -11,6 +11,7 @@ import {
   Share
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
@@ -169,25 +170,29 @@ export default function CategoryPage() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, {
-        paddingTop: insets.top,
-        backgroundColor: colors.primary,
-        borderBottomColor: colors.border
-      }]}>
+      {/* Seamless Blending Gradient Header */}
+      <LinearGradient
+        colors={colors.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.header, {
+          paddingTop: insets.top + 6,
+        }]}
+      >
         <View style={styles.headerContent}>
           <TouchableOpacity
             onPress={() => router.back()}
-            style={styles.backButton}
+            style={[styles.backButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+            activeOpacity={0.7}
           >
-            <MaterialIcons name="arrow-back" size={24} color="white" />
+            <MaterialIcons name="arrow-back" size={22} color={colors.headerButtonColor} />
           </TouchableOpacity>
 
           <View style={styles.headerText}>
-            <Text style={styles.headerTitle} numberOfLines={2}>
+            <Text style={[styles.headerTitle, { color: colors.headerText }]} numberOfLines={1}>
               {decodeURIComponent(name || '')}
             </Text>
-            <Text style={styles.headerSubtitle}>
+            <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]}>
               {Strings.category.mezmurCount(mezmurs.length)}
             </Text>
           </View>
@@ -195,12 +200,17 @@ export default function CategoryPage() {
           <View style={styles.headerActions}>
             <TouchableOpacity
               onPress={toggleSelectionMode}
-              style={[styles.actionButton, selectionMode && { backgroundColor: 'rgba(255,255,255,0.2)' }]}
+              style={[
+                styles.actionButton,
+                { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder },
+                selectionMode && styles.actionButtonActive
+              ]}
+              activeOpacity={0.7}
             >
               <MaterialIcons
                 name={selectionMode ? "close" : "checklist"}
-                size={24}
-                color="white"
+                size={20}
+                color={colors.headerButtonColor}
               />
             </TouchableOpacity>
           </View>
@@ -208,22 +218,30 @@ export default function CategoryPage() {
 
         {/* Mode Indicators */}
         {selectionMode && (
-          <View style={styles.modeBar}>
+          <View style={[styles.modeBar, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}>
             {selectedIds.length > 0 && (
               <>
-                <Text style={styles.selectionText}>
+                <Text style={[styles.selectionText, { color: colors.headerText }]}>
                   {Strings.selection.selected(selectedIds.length)}
                 </Text>
                 <View style={styles.selectionActions}>
                   <TouchableOpacity onPress={handleSelectAll} style={styles.selectionAction}>
                     <MaterialIcons
                       name={selectedIds.length === mezmurs.length ? "remove-done" : "select-all"}
-                      size={20}
-                      color="white"
+                      size={18}
+                      color={colors.headerButtonColor}
                     />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={handleShare} style={styles.selectionAction}>
-                    <MaterialIcons name="share" size={20} color="white" />
+                  <TouchableOpacity
+                    onPress={handleShare}
+                    style={styles.selectionAction}
+                    disabled={exportingPDF}
+                  >
+                    {exportingPDF ? (
+                      <ActivityIndicator size="small" color={colors.headerButtonColor} />
+                    ) : (
+                      <MaterialIcons name="share" size={18} color={colors.headerButtonColor} />
+                    )}
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={handleExportPDF}
@@ -231,9 +249,9 @@ export default function CategoryPage() {
                     disabled={exportingPDF}
                   >
                     {exportingPDF ? (
-                      <ActivityIndicator size="small" color="white" />
+                      <ActivityIndicator size="small" color={colors.headerButtonColor} />
                     ) : (
-                      <MaterialIcons name="picture-as-pdf" size={20} color="white" />
+                      <MaterialIcons name="picture-as-pdf" size={18} color={colors.headerButtonColor} />
                     )}
                   </TouchableOpacity>
                 </View>
@@ -241,7 +259,7 @@ export default function CategoryPage() {
             )}
           </View>
         )}
-      </View>
+      </LinearGradient>
 
       {/* Content */}
       {loading ? (
@@ -280,64 +298,90 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingBottom: 16,
-    borderBottomWidth: 1,
+    paddingBottom: 10,
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingTop: 4,
   },
   backButton: {
-    marginRight: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   headerText: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'white',
+    fontSize: 19,
+    fontWeight: '700',
     marginBottom: 2,
+    letterSpacing: 0.3,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    fontSize: 13,
+    fontWeight: '500',
   },
   headerActions: {
     flexDirection: 'row',
-    marginLeft: 16,
+    alignItems: 'center',
+    marginLeft: 12,
     gap: 8,
   },
   actionButton: {
-    padding: 4,
-    borderRadius: 4,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+  },
+  actionButtonActive: {
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: '#00D4FF',
   },
   modeBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
   },
   modeText: {
-    color: 'white',
-    fontSize: 14,
-    fontStyle: 'italic',
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '500',
     flex: 1,
   },
   selectionText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '500',
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
   },
   selectionActions: {
     flexDirection: 'row',
-    gap: 16,
+    alignItems: 'center',
+    gap: 12,
   },
   selectionAction: {
-    padding: 8,
+    padding: 4,
   },
   list: {
     flex: 1,

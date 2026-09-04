@@ -9,11 +9,14 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import OnboardingFlow from '@/components/ui/OnboardingFlow';
 import WelcomeSplash from '@/components/ui/WelcomeSplash';
 
+import { useTheme } from '@/hooks/useTheme';
+
 // Prevent system splash from auto-hiding
 SplashScreen.preventAutoHideAsync();
 
 function AppContent() {
   const { hasSeenOnboarding, loading, showSplash, completeOnboarding, hideSplash } = useContext(OnboardingContext)!;
+  const { isDark } = useTheme();
 
   useEffect(() => {
     // Hide the system splash screen after a short delay
@@ -28,7 +31,7 @@ function AppContent() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
-      <StatusBar style="light" />
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {!loading && !hasSeenOnboarding && (
         <OnboardingFlow onComplete={completeOnboarding} />

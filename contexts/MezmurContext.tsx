@@ -41,16 +41,22 @@ export function MezmurProvider({ children }: { children: ReactNode }) {
 
   const initializeData = async () => {
     try {
-      // Initialize with sample data if needed
-      await SyncService.initializeWithSampleData();
+      // Initialize with sample data if needed (with timeout protection)
+      await Promise.race([
+        SyncService.initializeWithSampleData(),
+        new Promise<void>((resolve) => setTimeout(resolve, 15000)),
+      ]);
 
-      // Load all data
+      // Load all data (with timeout protection)
+      const loadWithTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
+        Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Storage load timeout')), ms))]);
+
       const [loadedMezmurs, loadedUserMezmurs, loadedFavorites, loadedHistory, loadedOrders] = await Promise.all([
-        StorageService.getMezmurs(),
-        StorageService.getUserMezmurs(),
-        StorageService.getFavorites(),
-        StorageService.getHistory(),
-        StorageService.getCategoryOrders()
+        loadWithTimeout(StorageService.getMezmurs(), 5000),
+        loadWithTimeout(StorageService.getUserMezmurs(), 5000),
+        loadWithTimeout(StorageService.getFavorites(), 5000),
+        loadWithTimeout(StorageService.getHistory(), 5000),
+        loadWithTimeout(StorageService.getCategoryOrders(), 5000),
       ]);
 
       setMezmurs(loadedMezmurs);

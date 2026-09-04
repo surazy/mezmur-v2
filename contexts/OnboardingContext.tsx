@@ -24,8 +24,11 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
   const checkOnboardingStatus = async () => {
     try {
-      const seen = await AsyncStorage.getItem(ONBOARDING_KEY);
-      setHasSeenOnboarding(seen === 'true');
+      const result = await Promise.race([
+        AsyncStorage.getItem(ONBOARDING_KEY),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+      ]);
+      setHasSeenOnboarding(result === 'true');
     } catch (error) {
       console.error('Error checking onboarding status:', error);
       setHasSeenOnboarding(false);

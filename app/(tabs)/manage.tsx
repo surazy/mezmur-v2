@@ -8,6 +8,7 @@ import {
   Linking,
 } from 'react-native';
 import { MaterialIcons, FontAwesome } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,16 +25,28 @@ interface ManageSectionProps {
 }
 
 function ManageSection({ title, icon, count, onPress, color }: ManageSectionProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   return (
     <TouchableOpacity
-      style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}
+      style={[
+        styles.section,
+        {
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(21, 49, 209, 0.08)',
+        }
+      ]}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.sectionIcon, { backgroundColor: `${color || colors.primary}20` }]}>
-        <MaterialIcons name={icon as any} size={24} color={color || colors.primary} />
+      <View style={[
+        styles.sectionIcon,
+        {
+          backgroundColor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(21, 49, 209, 0.08)',
+          borderColor: isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(21, 49, 209, 0.15)',
+        }
+      ]}>
+        <MaterialIcons name={icon as any} size={22} color={isDark ? '#F59E0B' : (color || colors.primary)} />
       </View>
       <View style={styles.sectionContent}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
@@ -43,13 +56,13 @@ function ManageSection({ title, icon, count, onPress, color }: ManageSectionProp
           </Text>
         )}
       </View>
-      <MaterialIcons name="chevron-right" size={20} color={colors.textSecondary} />
+      <MaterialIcons name="chevron-right" size={20} color={isDark ? 'rgba(255, 255, 255, 0.35)' : colors.textSecondary} />
     </TouchableOpacity>
   );
 }
 
 export default function ManagePage() {
-  const { colors, settings, updateSettings, toggleTheme } = useTheme();
+  const { colors, settings, updateSettings, toggleTheme, isDark } = useTheme();
   const { favorites, userMezmurs } = useMezmur();
   const insets = useSafeAreaInsets();
   const [aboutVisible, setAboutVisible] = useState(false);
@@ -71,29 +84,22 @@ export default function ManagePage() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top, backgroundColor: colors.primary }]}>
-        <Text
-          style={[
-            styles.headerTitle,
-            { color: colors.background === '#000000' ? '#000' : 'white' },
-          ]}
-        >
+      {/* Seamless Blending Gradient Header */}
+      <LinearGradient
+        colors={colors.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.header, {
+          paddingTop: insets.top + 8,
+        }]}
+      >
+        <Text style={[styles.headerTitle, { color: colors.headerText }]}>
           {Strings.manage.headerTitle}
         </Text>
-        <Text
-          style={[
-            styles.headerSubtitle,
-            {
-              color:
-                colors.background === '#000000'
-                  ? 'rgba(0,0,0,0.8)'
-                  : 'rgba(255,255,255,0.8)',
-            },
-          ]}
-        >
+        <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]}>
           {Strings.manage.headerSubtitle}
         </Text>
-      </View>
+      </LinearGradient>
 
       <ScrollView
         style={styles.content}
@@ -103,13 +109,6 @@ export default function ManagePage() {
         {/* MY CONTENT */}
         <View style={styles.group}>
           <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.myContent}</Text>
-          {/* <ManageSection
-            title="Favorites"
-            icon="favorite"
-            count={favorites.length}
-            onPress={handleFavoritesPress}
-            color="#FFD700"
-          /> */}
           <ManageSection
             title={Strings.manage.myMezmurs}
             icon="person"
@@ -136,34 +135,65 @@ export default function ManagePage() {
           <View
             style={[
               styles.socialMediaContainer,
-              { backgroundColor: colors.card, borderColor: colors.border },
+              {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(21, 49, 209, 0.08)',
+              },
             ]}
           >
             <TouchableOpacity
-              style={styles.socialIcon}
+              style={[
+                styles.socialIcon,
+                {
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                }
+              ]}
               onPress={() =>
                 handleSocialMediaPress('https://youtube.com/@felegebirhansundayschool27')
               }
+              activeOpacity={0.7}
             >
-              <FontAwesome name="youtube-play" size={32} color="#FF0000" />
+              <FontAwesome name="youtube-play" size={24} color="#FF0000" />
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.socialIcon}
+              style={[
+                styles.socialIcon,
+                {
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                }
+              ]}
               onPress={() => handleSocialMediaPress('https://tiktok.com/@felege_birhan27')}
+              activeOpacity={0.7}
             >
-              <MaterialIcons name="tiktok" size={32} color="#000" />
+              <MaterialIcons name="tiktok" size={24} color={colors.text} />
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.socialIcon}
+              style={[
+                styles.socialIcon,
+                {
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                }
+              ]}
               onPress={() => handleSocialMediaPress('https://instagram.com/felegebirhan27')}
+              activeOpacity={0.7}
             >
-              <FontAwesome name="instagram" size={32} color="#E4405F" />
+              <FontAwesome name="instagram" size={24} color="#E4405F" />
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.socialIcon}
+              style={[
+                styles.socialIcon,
+                {
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                }
+              ]}
               onPress={() => handleSocialMediaPress('https://t.me/felegebirhan27')}
+              activeOpacity={0.7}
             >
-              <FontAwesome name="telegram" size={32} color="#0088cc" />
+              <FontAwesome name="telegram" size={24} color="#0088cc" />
             </TouchableOpacity>
           </View>
         </View>
@@ -181,17 +211,67 @@ export default function ManagePage() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { paddingHorizontal: 20, paddingBottom: 20 },
-  headerTitle: { fontSize: 32, fontWeight: 'bold', marginBottom: 4 },
-  headerSubtitle: { fontSize: 16 },
+  header: {
+    paddingHorizontal: 20,
+    paddingBottom: 14,
+  },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    marginBottom: 2,
+    letterSpacing: 0.3,
+  },
+  headerSubtitle: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
   content: { flex: 1, padding: 16 },
-  group: { marginBottom: 32 },
-  groupTitle: { fontSize: 12, fontWeight: '600', letterSpacing: 1, marginBottom: 12, marginLeft: 4 },
-  section: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, marginBottom: 8, borderWidth: 1 },
-  sectionIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
+  group: { marginBottom: 28 },
+  groupTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, marginBottom: 10, marginLeft: 4 },
+  section: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 16,
+    marginBottom: 10,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  sectionIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+    borderWidth: 1,
+  },
   sectionContent: { flex: 1 },
   sectionTitle: { fontSize: 16, fontWeight: '600', marginBottom: 2 },
-  sectionCount: { fontSize: 14 },
-  socialMediaContainer: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', padding: 20, borderRadius: 12, borderWidth: 1 },
-  socialIcon: { padding: 8 },
+  sectionCount: { fontSize: 13 },
+  socialMediaContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  socialIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
 });

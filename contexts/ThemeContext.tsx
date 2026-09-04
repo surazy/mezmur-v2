@@ -13,6 +13,12 @@ export interface ThemeColors {
   border: string;
   card: string;
   notification: string;
+  headerGradient: [string, string, ...string[]];
+  headerText: string;
+  headerTextSecondary: string;
+  headerButtonBg: string;
+  headerButtonColor: string;
+  headerButtonBorder: string;
 }
 
 export interface ThemeContextType {
@@ -26,27 +32,39 @@ export interface ThemeContextType {
 const lightColors: ThemeColors = {
   background: '#FFFFFF',
   surface: '#F8F9FA',
-  primary: '#1531d1',        // Classic gold
+  primary: '#1531d1',        // Classic blue
   secondary: '#FFA500',      // Orange-gold
   accent: '#B8860B',         // Dark gold
   text: '#1A1A1A',          // Near black for readability
   textSecondary: '#4A4A4A',  // Dark gray
   border: '#E5E5E5',        // Light gray border
   card: '#FFFFFF',
-  notification: '#DC3545'    // Red for errors
+  notification: '#DC3545',   // Red for errors
+  headerGradient: ['#cbe0ff', '#e8f2ff', '#FFFFFF'],
+  headerText: '#10249c',
+  headerTextSecondary: '#475569',
+  headerButtonBg: 'rgba(21, 49, 209, 0.09)',
+  headerButtonColor: '#10249c',
+  headerButtonBorder: 'rgba(21, 49, 209, 0.18)',
 };
 
 const darkColors: ThemeColors = {
   background: '#000000',     // Deep black
   surface: '#1A1A1A',       // Very dark gray
-  primary: '#1531d1',        // Classic gold
+  primary: '#1531d1',        // Classic blue
   secondary: '#FFA500',      // Orange-gold  
   accent: '#F4D03F',         // Light gold
   text: '#FFFFFF',          // Pure white text
   textSecondary: '#B8B8B8',  // Light gray
   border: '#333333',        // Dark gray border
   card: '#1A1A1A',          // Very dark gray
-  notification: '#FF6B6B'    // Light red for errors
+  notification: '#FF6B6B',   // Light red for errors
+  headerGradient: ['#162a6b', '#0c173d', '#000000'],
+  headerText: '#FFFFFF',
+  headerTextSecondary: 'rgba(255, 255, 255, 0.8)',
+  headerButtonBg: 'rgba(255, 255, 255, 0.14)',
+  headerButtonColor: '#FFFFFF',
+  headerButtonBorder: 'rgba(255, 255, 255, 0.22)',
 };
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);

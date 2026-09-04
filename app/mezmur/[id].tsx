@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -25,7 +26,7 @@ import { PDFService } from '@/services/pdfService';
 import { Strings } from '@/constants/strings';
 
 export default function MezmurDetailPage() {
-  const { colors, settings, updateSettings } = useTheme();
+  const { colors, settings, updateSettings, isDark } = useTheme();
   const { mezmurs, userMezmurs, favorites, addToFavorites, removeFromFavorites, addToHistory, isFavorite, getMezmursByCategory } = useMezmur();
   const insets = useSafeAreaInsets();
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
@@ -193,19 +194,30 @@ export default function MezmurDetailPage() {
           contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[
-            styles.lyricsText,
+          <View style={[
+            styles.lyricsCard,
             {
-              color: colors.text,
-              fontSize: settings.fontSize,
-              lineHeight: settings.fontSize * 1.6
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(21, 49, 209, 0.03)',
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(21, 49, 209, 0.08)',
             }
           ]}>
-            {currentMezmur.content}
-          </Text>
+            <Text style={[
+              styles.lyricsText,
+              {
+                color: colors.text,
+                fontSize: settings.fontSize,
+                lineHeight: settings.fontSize * 1.6
+              }
+            ]}>
+              {currentMezmur.content}
+            </Text>
+          </View>
 
           {/* Mezmur Info */}
-          <View style={[styles.infoSection, { borderTopColor: colors.border }]}>
+          <View style={[
+            styles.infoSection,
+            { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)' }
+          ]}>
             {currentMezmur.isUserAdded && (
               <>
                 <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
@@ -239,26 +251,30 @@ export default function MezmurDetailPage() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, {
-        paddingTop: insets.top,
-        backgroundColor: colors.primary,
-        borderBottomColor: colors.border
-      }]}>
+      {/* Seamless Blending Gradient Header */}
+      <LinearGradient
+        colors={colors.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.header, {
+          paddingTop: insets.top + 6,
+        }]}
+      >
         <View style={styles.headerContent}>
           <TouchableOpacity
             onPress={() => router.back()}
-            style={styles.backButton}
+            style={[styles.backButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+            activeOpacity={0.7}
           >
-            <MaterialIcons name="arrow-back" size={24} color="white" />
+            <MaterialIcons name="arrow-back" size={22} color={colors.headerButtonColor} />
           </TouchableOpacity>
 
           <View style={styles.headerText}>
-            <Text style={styles.headerTitle} numberOfLines={2}>
+            <Text style={[styles.headerTitle, { color: colors.headerText }]} numberOfLines={1}>
               {activeMezmur.title}
             </Text>
             {activeMezmur.first_line && (
-              <Text style={styles.headerSubtitle} numberOfLines={1}>
+              <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]} numberOfLines={1}>
                 {activeMezmur.first_line}
               </Text>
             )}
@@ -273,46 +289,46 @@ export default function MezmurDetailPage() {
                   addToFavorites(activeMezmur.id);
                 }
               }}
-              style={styles.actionButton}
+              style={[styles.actionButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+              activeOpacity={0.7}
             >
               <MaterialIcons
                 name={isFavorite(activeMezmur.id) ? "favorite" : "favorite-border"}
-                size={24}
-                color={isFavorite(activeMezmur.id) ? "#F59E0B" : "white"}
+                size={20}
+                color={isFavorite(activeMezmur.id) ? "#F59E0B" : colors.headerButtonColor}
               />
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={handleShare}
-              style={styles.actionButton}
+              style={[styles.actionButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+              activeOpacity={0.7}
             >
-              <MaterialIcons name="share" size={24} color="white" />
+              <MaterialIcons name="share" size={20} color={colors.headerButtonColor} />
             </TouchableOpacity>
           </View>
         </View>
-      </View>
 
-      {/* Controls */}
-      <View style={[styles.controls, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        {/* Audio Controls */}
+        {/* Audio Controls (if present) */}
         {activeMezmur.audio_url && (
-          <View style={styles.audioControls}>
+          <View style={[styles.audioControls, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}>
             <TouchableOpacity
               onPress={handleAudioToggle}
-              style={[styles.audioButton, { backgroundColor: colors.primary }]}
+              style={[styles.audioButton, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.16)' : colors.primary }]}
+              activeOpacity={0.8}
             >
               <MaterialIcons
                 name={isPlaying ? "pause" : "play-arrow"}
-                size={24}
+                size={22}
                 color="white"
               />
             </TouchableOpacity>
             <View style={styles.audioInfo}>
-              <Text style={[styles.audioText, { color: colors.text }]}>
+              <Text style={[styles.audioText, { color: colors.headerText }]}>
                 {isPlaying ? Strings.mezmur.playing : Strings.mezmur.tapToPlay}
               </Text>
               {activeMezmur.audio_duration && (
-                <Text style={[styles.audioDuration, { color: colors.textSecondary }]}>
+                <Text style={[styles.audioDuration, { color: colors.headerTextSecondary }]}>
                   {Math.floor(activeMezmur.audio_duration / 60)}:{String(activeMezmur.audio_duration % 60).padStart(2, '0')}
                 </Text>
               )}
@@ -320,41 +336,54 @@ export default function MezmurDetailPage() {
           </View>
         )}
 
-        {/* Font Controls */}
-        <View style={styles.fontControls}>
-          <TouchableOpacity
-            onPress={() => handleFontSizeChange(false)}
-            style={[styles.fontButton, { backgroundColor: colors.card, borderColor: colors.border }]}
-            disabled={settings.fontSize <= 12}
-          >
-            <MaterialIcons name="text-decrease" size={20} color={colors.text} />
-          </TouchableOpacity>
+        {/* Controls Bar: Font Adjuster + PDF Action */}
+        <View style={styles.controlsRow}>
+          <View style={[styles.fontCapsule, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}>
+            <TouchableOpacity
+              onPress={() => handleFontSizeChange(false)}
+              style={styles.fontButton}
+              disabled={settings.fontSize <= 12}
+              activeOpacity={0.7}
+            >
+              <MaterialIcons
+                name="text-decrease"
+                size={18}
+                color={settings.fontSize <= 12 ? (isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(16, 36, 156, 0.25)') : colors.headerButtonColor}
+              />
+            </TouchableOpacity>
 
-          <Text style={[styles.fontSizeText, { color: colors.text }]}>
-            {settings.fontSize}px
-          </Text>
+            <Text style={[styles.fontSizeText, { color: colors.headerText }]}>
+              {settings.fontSize}px
+            </Text>
 
-          <TouchableOpacity
-            onPress={() => handleFontSizeChange(true)}
-            style={[styles.fontButton, { backgroundColor: colors.card, borderColor: colors.border }]}
-            disabled={settings.fontSize >= 24}
-          >
-            <MaterialIcons name="text-increase" size={20} color={colors.text} />
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => handleFontSizeChange(true)}
+              style={styles.fontButton}
+              disabled={settings.fontSize >= 24}
+              activeOpacity={0.7}
+            >
+              <MaterialIcons
+                name="text-increase"
+                size={18}
+                color={settings.fontSize >= 24 ? (isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(16, 36, 156, 0.25)') : colors.headerButtonColor}
+              />
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             onPress={handleExportPDF}
-            style={[styles.exportButton, { backgroundColor: colors.secondary }]}
+            style={[styles.exportButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
             disabled={exportingPDF}
+            activeOpacity={0.7}
           >
             {exportingPDF ? (
-              <ActivityIndicator size="small" color="white" />
+              <ActivityIndicator size="small" color={colors.headerButtonColor} />
             ) : (
-              <MaterialIcons name="picture-as-pdf" size={20} color="white" />
+              <MaterialIcons name="picture-as-pdf" size={19} color={colors.headerButtonColor} />
             )}
           </TouchableOpacity>
         </View>
-      </View>
+      </LinearGradient>
 
       <FlatList
         data={categoryMezmurs}
@@ -385,152 +414,136 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingBottom: 16,
-    borderBottomWidth: 1,
+    paddingBottom: 14,
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
-    height: 60,
+    paddingTop: 4,
   },
   backButton: {
-    marginRight: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    borderWidth: 1,
   },
   headerText: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'white',
+    fontSize: 19,
+    fontWeight: '700',
     marginBottom: 2,
+    letterSpacing: 0.3,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    fontSize: 13,
+    fontWeight: '500',
   },
   headerActions: {
     flexDirection: 'row',
-    marginLeft: 16,
+    alignItems: 'center',
+    marginLeft: 12,
     gap: 8,
   },
   actionButton: {
-    padding: 4,
-  },
-  navigationBar: {
-    flexDirection: 'row',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    justifyContent: 'space-between',
-  },
-  navButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    minWidth: 80,
     justifyContent: 'center',
-  },
-  navButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginHorizontal: 4,
-  },
-  positionIndicator: {
-    alignItems: 'center',
-    flex: 1,
-    paddingHorizontal: 16,
-  },
-  positionText: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 2,
-  },
-  categoryText: {
-    fontSize: 12,
-    textAlign: 'center',
-  },
-  controls: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    borderWidth: 1,
   },
   audioControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginHorizontal: 16,
+    marginTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 18,
+    borderWidth: 1,
   },
   audioButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: 10,
   },
   audioInfo: {
     flex: 1,
   },
   audioText: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginBottom: 2,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 1,
   },
   audioDuration: {
-    fontSize: 14,
+    fontSize: 12,
   },
-  fontControls: {
+  controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    marginTop: 10,
   },
-  fontButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  fontCapsule: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 18,
     borderWidth: 1,
   },
+  fontButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   fontSizeText: {
-    fontSize: 14,
-    fontWeight: '500',
-    minWidth: 40,
+    fontSize: 13,
+    fontWeight: '600',
+    minWidth: 42,
     textAlign: 'center',
   },
   exportButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 'auto',
+    borderWidth: 1,
   },
   content: {
     flex: 1,
   },
   contentContainer: {
-    padding: 20,
+    padding: 16,
+    paddingBottom: 40,
+  },
+  lyricsCard: {
+    paddingHorizontal: 20,
+    paddingVertical: 26,
+    borderRadius: 20,
+    marginBottom: 24,
+    borderWidth: 1,
   },
   lyricsText: {
     textAlign: 'center',
-    marginBottom: 32,
-    backgroundColor: 'rgba(0, 122, 255, 0.06)',
-    paddingHorizontal: 20,
-    paddingVertical: 28,
-    borderRadius: 16,
     letterSpacing: 0.5,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 122, 255, 0.15)',
   },
   infoSection: {
     borderTopWidth: 1,
-    paddingTop: 20,
+    paddingTop: 16,
   },
   infoLabel: {
     fontSize: 14,

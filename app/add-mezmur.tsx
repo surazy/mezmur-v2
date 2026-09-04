@@ -8,10 +8,12 @@ import {
   TouchableOpacity,
   Alert,
   KeyboardAvoidingView,
-  Platform
+  Platform,
+  ActivityIndicator
 } from 'react-native';
 import { router } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import { useMezmur } from '@/hooks/useMezmur';
@@ -19,7 +21,7 @@ import { MezmurCategory } from '@/types';
 import { CATEGORIES } from '@/constants/categories';
 
 export default function AddMezmurPage() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { addUserMezmur } = useMezmur();
   const insets = useSafeAreaInsets();
   
@@ -90,46 +92,61 @@ export default function AddMezmurPage() {
   };
 
   const selectedCategoryName = CATEGORIES.find(c => c.id === category)?.name || 'Select Category';
+  const inputStyle = {
+    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.03)',
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.1)',
+    color: colors.text,
+  };
 
   return (
     <KeyboardAvoidingView 
       style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      {/* Header */}
-      <View style={[styles.header, { 
-        paddingTop: insets.top,
-        backgroundColor: colors.primary,
-        borderBottomColor: colors.border 
-      }]}>
+      {/* Seamless Blending Gradient Header */}
+      <LinearGradient
+        colors={colors.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.header, {
+          paddingTop: insets.top + 6,
+        }]}
+      >
         <View style={styles.headerContent}>
           <TouchableOpacity 
             onPress={() => router.back()}
-            style={styles.backButton}
+            style={[styles.backButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+            activeOpacity={0.7}
           >
-            <MaterialIcons name="arrow-back" size={24} color="white" />
+            <MaterialIcons name="arrow-back" size={22} color={colors.headerButtonColor} />
           </TouchableOpacity>
           
           <View style={styles.headerText}>
-            <Text style={styles.headerTitle}>Add New Mezmur</Text>
-            <Text style={styles.headerSubtitle}>Create your own mezmur</Text>
+            <Text style={[styles.headerTitle, { color: colors.headerText }]}>Add New Mezmur</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]}>Create your own mezmur</Text>
           </View>
 
           <TouchableOpacity 
             onPress={handleSave}
             style={[styles.saveButton, { 
-              backgroundColor: saving ? colors.border : 'rgba(255,255,255,0.2)' 
+              backgroundColor: colors.headerButtonBg,
+              borderColor: colors.headerButtonBorder,
             }]}
             disabled={saving}
+            activeOpacity={0.7}
           >
-            <MaterialIcons 
-              name={saving ? "hourglass-empty" : "save"} 
-              size={24} 
-              color="white" 
-            />
+            {saving ? (
+              <ActivityIndicator size="small" color={colors.headerButtonColor} />
+            ) : (
+              <MaterialIcons 
+                name="save" 
+                size={22} 
+                color={colors.headerButtonColor} 
+              />
+            )}
           </TouchableOpacity>
         </View>
-      </View>
+      </LinearGradient>
 
       <ScrollView 
         style={styles.content}
@@ -143,11 +160,7 @@ export default function AddMezmurPage() {
             Mezmur Title *
           </Text>
           <TextInput
-            style={[styles.textInput, { 
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              color: colors.text 
-            }]}
+            style={[styles.textInput, inputStyle]}
             value={title}
             onChangeText={setTitle}
             placeholder="Enter the title of the mezmur"
@@ -162,11 +175,9 @@ export default function AddMezmurPage() {
             Category *
           </Text>
           <TouchableOpacity
-            style={[styles.pickerButton, { 
-              backgroundColor: colors.surface,
-              borderColor: colors.border 
-            }]}
+            style={[styles.pickerButton, inputStyle]}
             onPress={() => setShowCategoryPicker(!showCategoryPicker)}
+            activeOpacity={0.7}
           >
             <Text style={[styles.pickerText, { color: colors.text }]} numberOfLines={1}>
               {selectedCategoryName}
@@ -181,14 +192,15 @@ export default function AddMezmurPage() {
           {showCategoryPicker && (
             <View style={[styles.categoryList, { 
               backgroundColor: colors.card,
-              borderColor: colors.border 
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.1)' 
             }]}>
               <ScrollView style={styles.categoryScrollView} nestedScrollEnabled>
                 {CATEGORIES.map((cat) => (
                   <TouchableOpacity
                     key={cat.id}
                     style={[styles.categoryItem, { 
-                      backgroundColor: category === cat.id ? colors.primary : 'transparent' 
+                      backgroundColor: category === cat.id ? (isDark ? 'rgba(21, 49, 209, 0.4)' : colors.primary) : 'transparent',
+                      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)'
                     }]}
                     onPress={() => {
                       setCategory(cat.id);
@@ -217,11 +229,7 @@ export default function AddMezmurPage() {
             First Line (Optional)
           </Text>
           <TextInput
-            style={[styles.textInput, { 
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              color: colors.text 
-            }]}
+            style={[styles.textInput, inputStyle]}
             value={firstLine}
             onChangeText={setFirstLine}
             placeholder="First line for preview (auto-extracted if empty)"
@@ -236,11 +244,7 @@ export default function AddMezmurPage() {
             Description (Optional)
           </Text>
           <TextInput
-            style={[styles.textInput, { 
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              color: colors.text 
-            }]}
+            style={[styles.textInput, inputStyle]}
             value={description}
             onChangeText={setDescription}
             placeholder="Brief description of the mezmur"
@@ -255,11 +259,7 @@ export default function AddMezmurPage() {
             Mezmur Content/Lyrics *
           </Text>
           <TextInput
-            style={[styles.textArea, { 
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              color: colors.text 
-            }]}
+            style={[styles.textArea, inputStyle]}
             value={content}
             onChangeText={setContent}
             placeholder="Enter the full lyrics/content of the mezmur..."
@@ -275,8 +275,8 @@ export default function AddMezmurPage() {
 
         {/* Instructions */}
         <View style={[styles.instructionsContainer, { 
-          backgroundColor: colors.surface,
-          borderColor: colors.border 
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(21, 49, 209, 0.04)',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(21, 49, 209, 0.1)' 
         }]}>
           <MaterialIcons name="info" size={20} color={colors.primary} />
           <View style={styles.instructionsText}>
@@ -301,35 +301,43 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingBottom: 16,
-    borderBottomWidth: 1,
+    paddingBottom: 14,
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingTop: 4,
   },
   backButton: {
-    marginRight: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    borderWidth: 1,
   },
   headerText: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'white',
+    fontSize: 19,
+    fontWeight: '700',
     marginBottom: 2,
+    letterSpacing: 0.3,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    fontSize: 13,
+    fontWeight: '500',
   },
   saveButton: {
-    padding: 8,
-    borderRadius: 20,
-    marginLeft: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
   },
   content: {
     flex: 1,
@@ -342,24 +350,24 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   fieldLabel: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
     marginBottom: 8,
   },
   textInput: {
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    fontSize: 16,
+    fontSize: 15,
     minHeight: 48,
   },
   textArea: {
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    fontSize: 16,
+    fontSize: 15,
     minHeight: 150,
     maxHeight: 300,
   },
@@ -373,20 +381,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
     minHeight: 48,
   },
   pickerText: {
-    fontSize: 16,
+    fontSize: 15,
     flex: 1,
   },
   categoryList: {
     marginTop: 8,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 14,
     maxHeight: 200,
+    overflow: 'hidden',
   },
   categoryScrollView: {
     maxHeight: 200,
@@ -395,7 +404,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.1)',
   },
   categoryItemText: {
     fontSize: 14,
@@ -404,7 +412,7 @@ const styles = StyleSheet.create({
   instructionsContainer: {
     flexDirection: 'row',
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 14,
     borderWidth: 1,
     marginTop: 8,
   },

@@ -2,11 +2,20 @@ import { Mezmur } from '@/types';
 import { StorageService } from './storageService';
 import { SupabaseService } from './supabaseService';
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`Timeout after ${ms}ms`)), ms)
+    ),
+  ]);
+}
+
 export class SyncService {
   static async syncMezmurs(): Promise<{ success: boolean; newCount: number; error?: string }> {
     try {
       // Fetch mezmurs from Supabase
-      const result = await SupabaseService.fetchMezmurs();
+      const result = await withTimeout(SupabaseService.fetchMezmurs(), 10000);
       
       if (!result.success) {
         return { success: false, newCount: 0, error: result.error };
@@ -41,7 +50,7 @@ export class SyncService {
     const existingMezmurs = await StorageService.getMezmurs();
     if (existingMezmurs.length === 0) {
       // Try to sync from Supabase first
-      const syncResult = await this.syncMezmurs();
+      const syncResult = await withTimeout(this.syncMezmurs(), 12000);
       
       // If sync fails, fallback to sample data
       if (!syncResult.success) {

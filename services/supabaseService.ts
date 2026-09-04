@@ -4,13 +4,38 @@ import { Mezmur } from '@/types';
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseKey) {
-  console.warn('⚠️ Missing Supabase environment variables');
+function isValidUrl(url: string | undefined): boolean {
+  if (!url || typeof url !== 'string' || url.startsWith('@')) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
-export const supabase = (supabaseUrl && supabaseKey) 
-  ? createClient(supabaseUrl, supabaseKey) 
-  : null;
+let supabaseClient: ReturnType<typeof createClient> | null = null;
+
+if (isValidUrl(supabaseUrl) && supabaseKey && !supabaseKey.startsWith('@')) {
+  try {
+    supabaseClient = createClient(supabaseUrl!, supabaseKey, {
+      global: {
+        fetch: (url, options) => {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 10000);
+          return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timeoutId));
+        },
+      },
+    });
+  } catch (err) {
+    console.error('Failed to create Supabase client:', err);
+    supabaseClient = null;
+  }
+} else {
+  console.warn('⚠️ Missing or invalid Supabase environment variables. App will run in offline mode.');
+}
+
+export const supabase = supabaseClient;
 
 export class SupabaseService {
   static async fetchMezmurs(): Promise<{ success: boolean; mezmurs: Mezmur[]; error?: string }> {

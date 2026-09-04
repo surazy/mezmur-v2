@@ -9,6 +9,7 @@ import {
   Platform
 } from 'react-native';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
@@ -17,7 +18,7 @@ import MezmurListItem from '@/components/ui/MezmurListItem';
 import { Mezmur } from '@/types';
 
 export default function MyMezmurasPage() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { userMezmurs, deleteUserMezmur } = useMezmur();
   const insets = useSafeAreaInsets();
 
@@ -62,47 +63,59 @@ export default function MyMezmurasPage() {
         onPress={() => handleMezmurPress(item)}
       />
       <TouchableOpacity
-        style={[styles.deleteButton, { backgroundColor: colors.notification }]}
+        style={[
+          styles.deleteButton,
+          {
+            backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.1)',
+            borderColor: isDark ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.2)',
+          }
+        ]}
         onPress={() => handleDeleteMezmur(item)}
+        activeOpacity={0.7}
       >
-        <MaterialIcons name="delete" size={20} color="white" />
+        <MaterialIcons name="delete-outline" size={20} color={isDark ? '#f87171' : '#dc2626'} />
       </TouchableOpacity>
     </View>
   );
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { 
-        paddingTop: insets.top,
-        backgroundColor: colors.primary,
-        borderBottomColor: colors.border 
-      }]}>
+      {/* Seamless Blending Gradient Header */}
+      <LinearGradient
+        colors={colors.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.header, {
+          paddingTop: insets.top + 6,
+        }]}
+      >
         <View style={styles.headerContent}>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => router.back()}
-            style={styles.backButton}
+            style={[styles.backButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+            activeOpacity={0.7}
           >
-            <MaterialIcons name="arrow-back" size={24} color="white" />
+            <MaterialIcons name="arrow-back" size={22} color={colors.headerButtonColor} />
           </TouchableOpacity>
-          
+
           <View style={styles.headerText}>
-            <Text style={styles.headerTitle}>My Mezmurs</Text>
-            <Text style={styles.headerSubtitle}>
+            <Text style={[styles.headerTitle, { color: colors.headerText }]}>My Mezmurs</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]}>
               {userMezmurs.length} personal mezmurs
             </Text>
           </View>
 
           <View style={styles.headerActions}>
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => router.push('/add-mezmur')}
-              style={styles.actionButton}
+              style={[styles.actionButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+              activeOpacity={0.7}
             >
-              <MaterialIcons name="add" size={24} color="white" />
+              <MaterialIcons name="add" size={22} color={colors.headerButtonColor} />
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Content */}
       <FlatList
@@ -139,39 +152,53 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingBottom: 16,
-    borderBottomWidth: 1,
+    paddingBottom: 10,
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingTop: 4,
   },
   backButton: {
-    marginRight: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   headerText: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'white',
+    fontSize: 20,
+    fontWeight: '700',
     marginBottom: 2,
+    letterSpacing: 0.3,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    fontSize: 13,
+    fontWeight: '500',
   },
   headerActions: {
     flexDirection: 'row',
-    marginLeft: 16,
+    alignItems: 'center',
+    marginLeft: 12,
     gap: 8,
   },
   actionButton: {
-    padding: 4,
-    borderRadius: 4,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   modeBar: {
     paddingHorizontal: 16,
@@ -190,9 +217,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deleteButton: {
-    padding: 12,
-    borderRadius: 20,
-    marginRight: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+    borderWidth: 1,
   },
   emptyState: {
     flex: 1,

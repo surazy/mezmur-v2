@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
-  Platform,
   Animated,
   Image,
 } from 'react-native';
@@ -14,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Strings } from '@/constants/strings';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
@@ -35,38 +35,38 @@ const onboardingPages: OnboardingPage[] = [
   {
     id: 1,
     title: 'ፈለገ መዝሙራት',
-    subtitle: 'Ethiopian Religious Songs',
+    subtitle: 'Ethiopian Orthodox Mezmurs',
     description: 'Discover thousands of beautiful Ethiopian religious songs and mezmurs in one comprehensive collection.',
     icon: 'music-note',
     gradientColors: ['#0a0e27', '#1a2951', '#0d1b3e'],
-    image: require('../../assets/images/categories/medeye.png')
+    image: require('../../assets/images/categories/begen.png')
   },
   {
     id: 2,
-    title: 'የክፍሎች',
+    title: 'በምድብ የተደራጁ',
     subtitle: 'Organized Collections',
-    description: 'Explore mezmurs organized by religious seasons, saints, and occasions. Find exactly what you are looking for.',
+    description: 'Explore mezmurs organized by religious seasons, fasts, feasts, and saints. Find exactly what you need.',
     icon: 'category',
     gradientColors: ['#0d1b3e', '#152a5a', '#0a0e27'],
     image: require('../../assets/images/categories/medeye.png')
   },
   {
     id: 3,
-    title: 'መፍጠር & መግባት',
-    subtitle: 'Your Personal Collection',
-    description: 'Add your own mezmurs to the collection. Create a personal library that syncs across all your devices.',
+    title: 'የግል መዝሙራት',
+    subtitle: 'Your Personal Library',
+    description: 'Add your own favorite mezmurs to the collection and manage your personal songbook effortlessly.',
     icon: 'add-circle',
     gradientColors: ['#1a2951', '#0f1c3d', '#0a0e27'],
-    image: require('../../assets/images/categories/medeye.png')
+    image: require('../../assets/images/categories/wedd.png')
   },
   {
     id: 4,
-    title: 'ተወዳጆች & ስምምነት',
-    subtitle: 'Never Lose Your Favorites',
-    description: 'Mark your favorite mezmurs and sync them across devices. Access your collection anytime, anywhere.',
+    title: 'ተወዳጆች & ከመስመር ውጭ',
+    subtitle: 'Favorites & Offline Access',
+    description: 'Mark your favorites and enjoy audio and lyrics anytime, even without an internet connection.',
     icon: 'favorite',
     gradientColors: ['#0a0e27', '#1531d1', '#0d1b3e'],
-    image: require('../../assets/images/categories/medeye.png')
+    image: require('../../assets/images/categories/headerfinal.png')
   }
 ];
 
@@ -125,7 +125,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         index * screenWidth,
         (index + 1) * screenWidth,
       ],
-      outputRange: [0.9, 1, 0.9],
+      outputRange: [0.92, 1, 0.92],
       extrapolate: 'clamp',
     });
 
@@ -135,7 +135,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         index * screenWidth,
         (index + 1) * screenWidth,
       ],
-      outputRange: [screenWidth * 0.3, 0, -screenWidth * 0.3],
+      outputRange: [screenWidth * 0.25, 0, -screenWidth * 0.25],
       extrapolate: 'clamp',
     });
 
@@ -146,7 +146,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           style={styles.pageGradient}
         >
           <LinearGradient
-            colors={['rgba(0,0,0,0.2)', 'rgba(0,0,0,0.4)', 'rgba(0,0,0,0.6)']}
+            colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.55)']}
             style={styles.overlay}
           >
             <Animated.View
@@ -154,7 +154,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 styles.pageContent,
                 {
                   paddingTop: 0,
-                  paddingBottom: insets.bottom + 150,
+                  paddingBottom: insets.bottom + 115,
                   opacity,
                   transform: [
                     { scale },
@@ -169,10 +169,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   source={page.image}
                   style={styles.cardImage}
                   resizeMode="cover"
-                  resizeMethod="resize"
                 />
                 <LinearGradient
-                  colors={['transparent', 'rgba(0, 0, 0, 0.4)', page.gradientColors[page.gradientColors.length - 1]]}
+                  colors={['transparent', 'rgba(10, 14, 39, 0.4)', page.gradientColors[page.gradientColors.length - 1]]}
                   style={styles.imageGradientMask}
                 />
               </View>
@@ -187,7 +186,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 >
                   <MaterialIcons
                     name={page.icon as any}
-                    size={32}
+                    size={28}
                     color="#FFFFFF"
                   />
                 </LinearGradient>
@@ -229,7 +228,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       {/* Static bottom controls */}
       <View
         pointerEvents="box-none"
-        style={[styles.bottomContainer, { paddingBottom: insets.bottom + 30 }]}
+        style={[styles.bottomContainer, { paddingBottom: insets.bottom + 20 }]}
       >
         {/* Page Indicators */}
         <View style={styles.indicatorContainer}>
@@ -257,14 +256,14 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           >
             <MaterialIcons
               name="chevron-left"
-              size={24}
+              size={22}
               color={currentPage === 0 ? 'rgba(21, 49, 209, 0.3)' : '#1531d1'}
             />
             <Text style={[
               styles.navButtonText,
               currentPage === 0 && styles.navButtonTextDisabled
             ]}>
-              Previous
+              {Strings.onboarding.previous}
             </Text>
           </TouchableOpacity>
 
@@ -273,11 +272,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             style={[styles.navButton, styles.nextButton]}
           >
             <Text style={styles.nextButtonText}>
-              {currentPage === onboardingPages.length - 1 ? 'Get Started' : 'Next'}
+              {currentPage === onboardingPages.length - 1 ? Strings.onboarding.getStarted : Strings.onboarding.next}
             </Text>
             <MaterialIcons
               name={currentPage === onboardingPages.length - 1 ? 'check' : 'chevron-right'}
-              size={24}
+              size={22}
               color="#FFFFFF"
             />
           </TouchableOpacity>
@@ -286,15 +285,15 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
       {/* Skip Button */}
       <TouchableOpacity
-        style={[styles.skipButton, { top: insets.top + 20 }]}
+        style={[styles.skipButton, { top: insets.top + 12 }]}
         onPress={onComplete}
       >
         <BlurView intensity={40} style={styles.skipButtonBlur}>
           <LinearGradient
-            colors={['rgba(21, 49, 209, 0.3)', 'rgba(0, 122, 255, 0.3)']}
+            colors={['rgba(21, 49, 209, 0.35)', 'rgba(0, 122, 255, 0.35)']}
             style={styles.skipButtonGradient}
           >
-            <Text style={styles.skipButtonText}>Skip</Text>
+            <Text style={styles.skipButtonText}>{Strings.onboarding.skip}</Text>
           </LinearGradient>
         </BlurView>
       </TouchableOpacity>
@@ -304,7 +303,12 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1000,
     backgroundColor: '#0a0e27',
   },
   scrollView: {
@@ -328,7 +332,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    height: screenHeight * 0.42,
+    height: Math.min(screenHeight * 0.30, 240),
     position: 'relative',
     overflow: 'hidden',
   },
@@ -341,10 +345,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: '55%',
+    height: '60%',
   },
   iconContainer: {
-    marginTop: -35,
+    marginTop: -28,
     zIndex: 10,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
@@ -353,9 +357,9 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   iconGradient: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -370,25 +374,26 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 30,
-    paddingHorizontal: 40,
+    paddingTop: 14,
+    paddingBottom: 8,
+    paddingHorizontal: 28,
   },
   pageTitle: {
-    fontSize: 40,
+    fontSize: screenHeight < 700 ? 24 : 28,
     fontWeight: 'bold',
     color: '#FFFFFF',
     textAlign: 'center',
-    marginBottom: 16,
-    letterSpacing: 0.8,
+    marginBottom: 6,
+    letterSpacing: 0.5,
     textShadowColor: 'rgba(21, 49, 209, 0.6)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 8,
   },
   pageSubtitle: {
-    fontSize: 18,
+    fontSize: screenHeight < 700 ? 14 : 16,
     color: '#00D4FF',
     textAlign: 'center',
-    marginBottom: 32,
+    marginBottom: 10,
     fontWeight: '600',
     letterSpacing: 0.3,
     textShadowColor: 'rgba(0, 212, 255, 0.3)',
@@ -396,33 +401,41 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   pageDescription: {
-    fontSize: 16,
+    fontSize: screenHeight < 700 ? 13 : 15,
     color: 'rgba(255,255,255,0.85)',
     textAlign: 'center',
-    lineHeight: 26,
-    maxWidth: 300,
-    letterSpacing: 0.3,
+    lineHeight: screenHeight < 700 ? 20 : 22,
+    maxWidth: 320,
+    letterSpacing: 0.2,
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
+  bottomContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
   indicatorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 50,
-    gap: 12,
+    marginBottom: 16,
+    gap: 10,
   },
   indicator: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: 'rgba(21, 49, 209, 0.3)',
     borderWidth: 1,
     borderColor: 'rgba(21, 49, 209, 0.5)',
   },
   indicatorActive: {
     backgroundColor: '#1531d1',
-    width: 28,
+    width: 24,
     borderColor: '#00D4FF',
     shadowColor: '#1531d1',
     shadowOffset: { width: 0, height: 2 },
@@ -434,17 +447,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
   },
   navButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 30,
-    minWidth: 120,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 26,
+    minWidth: 110,
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: 1.5,
   },
   prevButton: {
     backgroundColor: 'rgba(21, 49, 209, 0.15)',
@@ -465,47 +478,39 @@ const styles = StyleSheet.create({
   },
   navButtonText: {
     color: '#1531d1',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
-    marginHorizontal: 6,
+    marginHorizontal: 4,
   },
   navButtonTextDisabled: {
     color: 'rgba(21, 49, 209, 0.3)',
   },
   nextButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
-    marginHorizontal: 6,
+    marginHorizontal: 4,
   },
   skipButton: {
     position: 'absolute',
-    right: 24,
-    zIndex: 10,
+    right: 20,
+    zIndex: 20,
   },
   skipButtonBlur: {
-    borderRadius: 25,
+    borderRadius: 20,
     overflow: 'hidden',
   },
   skipButtonGradient: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 25,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
     borderWidth: 1.5,
     borderColor: 'rgba(0, 212, 255, 0.6)',
   },
   skipButtonText: {
     color: '#00D4FF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     letterSpacing: 0.3,
-  },
-  bottomContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    paddingHorizontal: 20,
   },
 });

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import { useMezmur } from '@/hooks/useMezmur';
@@ -26,7 +27,7 @@ interface SearchOverlayProps {
 const RECENT_SEARCHES_KEY = 'recent_searches_list';
 
 export default function SearchOverlay({ visible, onClose, onMezmurPress }: SearchOverlayProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { searchMezmurs, mezmurs, userMezmurs } = useMezmur();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
@@ -112,7 +113,13 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
 
   const renderRecentItem = ({ item }: { item: Mezmur }) => (
     <TouchableOpacity
-      style={styles.recentItem}
+      style={[
+        styles.recentItem,
+        {
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.02)',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.05)',
+        }
+      ]}
       onPress={() => handleMezmurPress(item)}
       activeOpacity={0.7}
     >
@@ -131,29 +138,52 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
       presentationStyle="fullScreen"
       onRequestClose={handleClose}
     >
-      <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-        {/* Search Header */}
-        <View style={[styles.header, { borderBottomColor: colors.border }]}>
-          <View style={[styles.searchContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <MaterialIcons name="search" size={24} color={colors.textSecondary} />
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        {/* Seamless Blending Gradient Search Header */}
+        <LinearGradient
+          colors={colors.headerGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[styles.header, { paddingTop: insets.top + 8 }]}
+        >
+          <View style={[
+            styles.searchContainer,
+            {
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.85)',
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(21, 49, 209, 0.15)',
+            }
+          ]}>
+            <MaterialIcons
+              name="search"
+              size={22}
+              color={isDark ? 'rgba(255, 255, 255, 0.7)' : colors.headerTextSecondary}
+            />
             <TextInput
-              style={[styles.searchInput, { color: colors.text }]}
+              style={[styles.searchInput, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}
               value={query}
               onChangeText={setQuery}
               placeholder="Search mezmurs..."
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.4)'}
               autoFocus
             />
             {query.length > 0 && (
-              <TouchableOpacity onPress={() => setQuery('')}>
-                <MaterialIcons name="clear" size={20} color={colors.textSecondary} />
+              <TouchableOpacity onPress={() => setQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <MaterialIcons
+                  name="clear"
+                  size={18}
+                  color={isDark ? 'rgba(255, 255, 255, 0.7)' : colors.headerTextSecondary}
+                />
               </TouchableOpacity>
             )}
           </View>
-          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <Text style={[styles.closeText, { color: colors.primary }]}>Cancel</Text>
+          <TouchableOpacity
+            onPress={handleClose}
+            style={[styles.closeButton, { backgroundColor: colors.headerButtonBg, borderColor: colors.headerButtonBorder }]}
+            activeOpacity={0.7}
+          >
+            <MaterialIcons name="close" size={20} color={colors.headerButtonColor} />
           </TouchableOpacity>
-        </View>
+        </LinearGradient>
 
         {/* Search Results */}
         {query.length > 0 ? (
@@ -207,31 +237,31 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
   },
   searchContainer: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 22,
     borderWidth: 1,
-    marginRight: 12,
+    marginRight: 10,
   },
   searchInput: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 15,
     marginHorizontal: 8,
   },
   closeButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-  },
-  closeText: {
-    fontSize: 16,
-    fontWeight: '500',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
   },
   results: {
     flex: 1,
@@ -250,33 +280,37 @@ const styles = StyleSheet.create({
   recentContainer: {
     flex: 1,
     paddingTop: 16,
+    paddingHorizontal: 14,
   },
   recentHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 4,
     marginBottom: 12,
   },
   recentTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 15,
+    fontWeight: '700',
   },
   clearText: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '600',
   },
   recentItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    marginVertical: 4,
+    borderWidth: 1,
   },
   recentIcon: {
-    marginRight: 14,
+    marginRight: 12,
   },
   recentItemText: {
-    fontSize: 16,
+    fontSize: 15,
     flex: 1,
   },
 });

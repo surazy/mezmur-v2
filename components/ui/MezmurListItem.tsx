@@ -32,7 +32,7 @@ export default function MezmurListItem({
   canMoveUp = true,
   canMoveDown = true
 }: MezmurListItemProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isFavorite } = useMezmur();
   const favorite = isFavorite(mezmur.id);
 
@@ -42,14 +42,31 @@ export default function MezmurListItem({
 
   return (
     <TouchableOpacity
-      style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(21, 49, 209, 0.08)',
+        }
+      ]}
       onPress={showCheckbox ? handleSelect : onPress}
       activeOpacity={0.7}
     >
       {/* Number Badge */}
       {number !== undefined && (
-        <View style={[styles.numberBadge, { backgroundColor: colors.primary }]}>
-          <Text style={styles.numberText}>{number}</Text>
+        <View style={[
+          styles.numberBadge,
+          {
+            backgroundColor: isDark ? 'rgba(96, 165, 250, 0.12)' : 'rgba(21, 49, 209, 0.08)',
+            borderColor: isDark ? 'rgba(96, 165, 250, 0.25)' : 'rgba(21, 49, 209, 0.18)',
+          }
+        ]}>
+          <Text style={[
+            styles.numberText,
+            { color: isDark ? '#93c5fd' : colors.primary }
+          ]}>
+            {number}
+          </Text>
         </View>
       )}
 
@@ -58,7 +75,7 @@ export default function MezmurListItem({
           <MaterialIcons
             name={isSelected ? 'check-box' : 'check-box-outline-blank'}
             size={24}
-            color={isSelected ? colors.primary : colors.textSecondary}
+            color={isSelected ? (isDark ? '#60a5fa' : colors.primary) : (isDark ? 'rgba(255, 255, 255, 0.4)' : colors.textSecondary)}
           />
         </View>
       )}
@@ -70,13 +87,13 @@ export default function MezmurListItem({
           </Text>
           <View style={styles.indicators}>
             {mezmur.audio_url && (
-              <MaterialIcons name="play-circle-outline" size={20} color={colors.secondary} />
+              <MaterialIcons name="play-circle-outline" size={20} color={isDark ? '#60a5fa' : colors.primary} />
             )}
             {favorite && (
-              <MaterialIcons name="favorite" size={18} color={colors.accent} />
+              <MaterialIcons name="favorite" size={18} color="#F59E0B" />
             )}
             {mezmur.isUserAdded && (
-              <MaterialIcons name="person" size={18} color={colors.primary} />
+              <MaterialIcons name="person" size={18} color={isDark ? 'rgba(255, 255, 255, 0.6)' : colors.textSecondary} />
             )}
           </View>
         </View>
@@ -84,12 +101,6 @@ export default function MezmurListItem({
         <Text style={[styles.description, { color: colors.textSecondary }]} numberOfLines={2}>
           {mezmur.first_line || mezmur.description}
         </Text>
-
-        <View style={styles.footer}>
-          {/* <Text style={[styles.category, { color: colors.textSecondary }]}>
-            {mezmur.category}
-          </Text> */}
-        </View>
       </View>
 
       {/* Reorder Controls */}
@@ -99,17 +110,20 @@ export default function MezmurListItem({
             style={[
               styles.reorderButton,
               {
-                backgroundColor: canMoveUp ? colors.primary : colors.border,
-                opacity: canMoveUp ? 1 : 0.5
+                backgroundColor: canMoveUp
+                  ? (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.08)')
+                  : (isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)'),
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.12)',
               }
             ]}
             onPress={onMoveUp}
             disabled={!canMoveUp}
+            activeOpacity={0.7}
           >
             <MaterialIcons
               name="keyboard-arrow-up"
-              size={20}
-              color={canMoveUp ? "white" : colors.textSecondary}
+              size={18}
+              color={canMoveUp ? (isDark ? '#FFFFFF' : colors.primary) : (isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)')}
             />
           </TouchableOpacity>
 
@@ -117,17 +131,20 @@ export default function MezmurListItem({
             style={[
               styles.reorderButton,
               {
-                backgroundColor: canMoveDown ? colors.primary : colors.border,
-                opacity: canMoveDown ? 1 : 0.5
+                backgroundColor: canMoveDown
+                  ? (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.08)')
+                  : (isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)'),
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.12)',
               }
             ]}
             onPress={onMoveDown}
             disabled={!canMoveDown}
+            activeOpacity={0.7}
           >
             <MaterialIcons
               name="keyboard-arrow-down"
-              size={20}
-              color={canMoveDown ? "white" : colors.textSecondary}
+              size={18}
+              color={canMoveDown ? (isDark ? '#FFFFFF' : colors.primary) : (isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)')}
             />
           </TouchableOpacity>
         </View>
@@ -139,31 +156,31 @@ export default function MezmurListItem({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    padding: 16,
-    borderBottomWidth: 0,
+    padding: 14,
     alignItems: 'flex-start',
-    borderRadius: 12,
-    marginHorizontal: 12,
-    marginVertical: 8,
-    shadowColor: '#007AFF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 6,
+    borderRadius: 16,
+    marginHorizontal: 14,
+    marginVertical: 5,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   numberBadge: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
     marginTop: 2,
+    borderWidth: 1,
   },
   numberText: {
-    color: 'white',
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 13,
+    fontWeight: '700',
   },
   checkbox: {
     marginRight: 12,
@@ -176,23 +193,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   title: {
     fontSize: 16,
     fontWeight: '600',
     flex: 1,
     marginRight: 8,
+    lineHeight: 22,
   },
   indicators: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+    marginTop: 2,
   },
   description: {
-    fontSize: 14,
-    lineHeight: 18,
-    marginBottom: 8,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 4,
   },
   footer: {
     flexDirection: 'row',

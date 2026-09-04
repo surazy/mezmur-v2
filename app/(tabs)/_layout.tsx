@@ -1,44 +1,38 @@
 import React, { useRef, useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Animated, Platform, View } from 'react-native';
+import { Animated, Platform, View, StyleSheet } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import { Strings } from '@/constants/strings';
 
-function BouncyIcon({ name, color, size, focused }: any) {
+function TabIcon({ name, color, focused }: any) {
   const scale = useRef(new Animated.Value(1)).current;
-  const translateY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.spring(scale, {
-        toValue: focused ? 1.25 : 1,
-        friction: 6,
-        tension: 150,
-        useNativeDriver: true,
-      }),
-      Animated.spring(translateY, {
-        toValue: focused ? -6 : 0,
-        friction: 6,
-        tension: 150,
-        useNativeDriver: true,
-      })
-    ]).start();
+    Animated.spring(scale, {
+      toValue: focused ? 1.18 : 1,
+      friction: 5,
+      tension: 180,
+      useNativeDriver: true,
+    }).start();
   }, [focused]);
 
   return (
-    <Animated.View style={{ transform: [{ scale }, { translateY }] }}>
-      <MaterialIcons name={name} size={size + 2} color={color} />
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <MaterialIcons name={name} size={26} color={color} />
     </Animated.View>
   );
 }
 
 export default function TabLayout() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const isDark = colors.background === '#000000';
+
+  const activeTintColor = isDark ? '#60a5fa' : '#1531d1';
+  const inactiveTintColor = isDark ? '#A0AEC0' : '#64748B';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -46,65 +40,73 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
 
-
-
-          // ⭐ Beautiful blurred glass effect
+          // Frosted glass background with subtle theme gradient
           tabBarBackground: () => (
-            <BlurView
-              intensity={90}
-              tint={isDark ? 'dark' : 'light'}
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: '100%',
-                borderRadius: 24,
-              }}
-            />
+            <View style={[StyleSheet.absoluteFill, { borderRadius: 24, overflow: 'hidden' }]} pointerEvents="none">
+              <BlurView
+                intensity={Platform.OS === 'ios' ? 85 : 95}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
+              <LinearGradient
+                colors={
+                  isDark
+                    ? ['rgba(18, 24, 48, 0.9)', 'rgba(10, 14, 28, 0.95)']
+                    : ['rgba(255, 255, 255, 0.94)', 'rgba(238, 245, 255, 0.97)']
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+            </View>
           ),
 
-          // ⭐ Floating frosted bar styling
+          // Floating frosted bar styling
           tabBarStyle: {
             position: 'absolute',
-            bottom: 20 + insets.bottom,
-            left: 25,
-            right: 25,
-            height: 65,
-
+            bottom: Math.max(insets.bottom, 10) + 6,
+            left: 20,
+            right: 20,
+            height: 64,
             backgroundColor: 'transparent',
-            borderRadius: 26,
+            borderRadius: 24,
             borderWidth: 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(21, 49, 209, 0.12)',
             overflow: 'hidden',
 
-            // Soft floating glass shadow
+            // Floating soft shadow
             shadowColor: '#000',
-            shadowOpacity: 0.15,
-            shadowOffset: { width: 0, height: 8 },
-            shadowRadius: 20,
-            elevation: 25,
+            shadowOpacity: isDark ? 0.4 : 0.1,
+            shadowOffset: { width: 0, height: 6 },
+            shadowRadius: 16,
+            elevation: 10,
 
-            paddingBottom: Platform.OS === 'ios' ? 10 : 6,
-            paddingTop: 8,
+            paddingBottom: Platform.OS === 'ios' ? 8 : 6,
+            paddingTop: 6,
           },
 
-          tabBarActiveTintColor: colors.primary,
-          tabBarInactiveTintColor: isDark ? '#9E9E9E' : '#666',
+          tabBarActiveTintColor: activeTintColor,
+          tabBarInactiveTintColor: inactiveTintColor,
           tabBarLabelStyle: {
             fontSize: 11,
             fontWeight: '600',
-            marginBottom: 5,
+            marginTop: 2,
           },
-          tabBarIconStyle: { marginTop: 4 },
+          tabBarIconStyle: {
+            marginTop: 2,
+          },
         }}
       >
         <Tabs.Screen
           name="index"
           options={{
             title: Strings.tabs.mezmurs,
-            tabBarIcon: ({ color, size, focused }) => (
-              <BouncyIcon name="music-note" color={color} size={size} focused={focused} />
+            tabBarIcon: ({ color, focused }) => (
+              <TabIcon
+                name="music-note"
+                color={color}
+                focused={focused}
+              />
             ),
           }}
         />
@@ -113,8 +115,12 @@ export default function TabLayout() {
           name="favorites"
           options={{
             title: Strings.tabs.favorites,
-            tabBarIcon: ({ color, size, focused }) => (
-              <BouncyIcon name="favorite" color={color} size={size} focused={focused} />
+            tabBarIcon: ({ color, focused }) => (
+              <TabIcon
+                name="favorite"
+                color={color}
+                focused={focused}
+              />
             ),
           }}
         />
@@ -123,8 +129,12 @@ export default function TabLayout() {
           name="manage"
           options={{
             title: Strings.tabs.manage,
-            tabBarIcon: ({ color, size, focused }) => (
-              <BouncyIcon name="settings" color={color} size={size} focused={focused} />
+            tabBarIcon: ({ color, focused }) => (
+              <TabIcon
+                name="settings"
+                color={color}
+                focused={focused}
+              />
             ),
           }}
         />
