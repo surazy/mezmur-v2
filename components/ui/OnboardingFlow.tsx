@@ -7,13 +7,13 @@ import {
   TouchableOpacity,
   Dimensions,
   Animated,
-  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '@/constants/strings';
+import { useTheme } from '@/hooks/useTheme';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
@@ -23,55 +23,46 @@ interface OnboardingFlowProps {
 
 interface OnboardingPage {
   id: number;
+  step: string;
   title: string;
   subtitle: string;
   description: string;
-  icon: string;
-  gradientColors: [string, string, ...string[]];
-  image: any;
 }
 
 const onboardingPages: OnboardingPage[] = [
   {
     id: 1,
+    step: '01',
     title: 'ፈለገ መዝሙራት',
-    subtitle: 'Ethiopian Orthodox Mezmurs',
-    description: 'Discover thousands of beautiful Ethiopian religious songs and mezmurs in one comprehensive collection.',
-    icon: 'music-note',
-    gradientColors: ['#0a0e27', '#1a2951', '#0d1b3e'],
-    image: require('../../assets/images/categories/begen.png')
+    subtitle: 'በፈለገ ብርሃን ሰንበት ትምህርት ቤት የቀረበ \n ከ600 በላይ መዝሙራትን በአንድ ላይ ሰብስቦ የያዘ የመዝሙር መተግበሪያ',
+    description: '',
   },
   {
     id: 2,
+    step: '02',
     title: 'በምድብ የተደራጁ',
-    subtitle: 'Organized Collections',
-    description: 'Explore mezmurs organized by religious seasons, fasts, feasts, and saints. Find exactly what you need.',
-    icon: 'category',
-    gradientColors: ['#0d1b3e', '#152a5a', '#0a0e27'],
-    image: require('../../assets/images/categories/medeye.png')
+    subtitle: 'በደብሩ ንግሶች መሰረት በ16 ምድቦች የተዋቀር እንዲሁም እርሶ የወደዷቸውን መዝሙራት በተወዳጆች ስር ማስቀመጥ ይችላሉ',
+    description: '',
   },
   {
     id: 3,
+    step: '03',
     title: 'የግል መዝሙራት',
-    subtitle: 'Your Personal Library',
-    description: 'Add your own favorite mezmurs to the collection and manage your personal songbook effortlessly.',
-    icon: 'add-circle',
-    gradientColors: ['#1a2951', '#0f1c3d', '#0a0e27'],
-    image: require('../../assets/images/categories/wedd.png')
+    subtitle: 'በመተግበሪያው ላይ የማይገኙ መዝሙራትን ራስዎ ማስገባት እና ማስቀመጥ ይችላሉ',
+    description: '',
   },
   {
     id: 4,
-    title: 'ተወዳጆች & ከመስመር ውጭ',
-    subtitle: 'Favorites & Offline Access',
-    description: 'Mark your favorites and enjoy audio and lyrics anytime, even without an internet connection.',
-    icon: 'favorite',
-    gradientColors: ['#0a0e27', '#1531d1', '#0d1b3e'],
-    image: require('../../assets/images/categories/headerfinal.png')
+    step: '04',
+    title: 'ከመስመር ውጭ',
+    subtitle: 'ያለ ምንም የኢንተርኔት አገልግሎት መዝሙራትን ግጥሞችን ማግኘት ይችላሉ',
+    description: '',
   }
 ];
 
 export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
   const [currentPage, setCurrentPage] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
@@ -108,6 +99,14 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     }
   };
 
+  const gradientUnderline = isDark
+    ? (['#60a5fa', '#93c5fd', '#818cf8'] as const)
+    : (['#1531d1', '#3b82f6', '#60a5fa'] as const);
+
+  const buttonGradient = isDark
+    ? (['#2563eb', '#1d4ed8'] as const)
+    : (['#1531d1', '#2563eb'] as const);
+
   const renderPage = (page: OnboardingPage, index: number) => {
     const opacity = scrollX.interpolate({
       inputRange: [
@@ -135,78 +134,90 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         index * screenWidth,
         (index + 1) * screenWidth,
       ],
-      outputRange: [screenWidth * 0.25, 0, -screenWidth * 0.25],
+      outputRange: [screenWidth * 0.22, 0, -screenWidth * 0.22],
       extrapolate: 'clamp',
     });
 
     return (
       <View key={page.id} style={styles.page}>
-        <LinearGradient
-          colors={page.gradientColors}
-          style={styles.pageGradient}
+        <Animated.View
+          style={[
+            styles.pageContent,
+            {
+              paddingTop: insets.top + 40,
+              paddingBottom: insets.bottom + 120,
+              opacity,
+              transform: [
+                { scale },
+                { translateX }
+              ]
+            }
+          ]}
         >
-          <LinearGradient
-            colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.55)']}
-            style={styles.overlay}
+          {/* Elegant Step Badge Pill */}
+          <View
+            style={[
+              styles.stepBadge,
+              {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(21, 49, 209, 0.08)',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(21, 49, 209, 0.16)',
+              },
+            ]}
           >
-            <Animated.View
+            <Text
               style={[
-                styles.pageContent,
-                {
-                  paddingTop: 0,
-                  paddingBottom: insets.bottom + 115,
-                  opacity,
-                  transform: [
-                    { scale },
-                    { translateX }
-                  ]
-                }
+                styles.stepText,
+                { color: isDark ? '#93c5fd' : '#1531d1' },
               ]}
             >
-              {/* Image with gradient mask */}
-              <View style={styles.imageContainer}>
-                <Image
-                  source={page.image}
-                  style={styles.cardImage}
-                  resizeMode="cover"
-                />
-                <LinearGradient
-                  colors={['transparent', 'rgba(10, 14, 39, 0.4)', page.gradientColors[page.gradientColors.length - 1]]}
-                  style={styles.imageGradientMask}
-                />
-              </View>
+              {page.step}
+            </Text>
+          </View>
 
-              {/* Floating Icon */}
-              <View style={styles.iconContainer}>
-                <LinearGradient
-                  colors={['#1531d1', '#007AFF', '#00D4FF']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.iconGradient}
-                >
-                  <MaterialIcons
-                    name={page.icon as any}
-                    size={28}
-                    color="#FFFFFF"
-                  />
-                </LinearGradient>
-              </View>
+          {/* Text Content */}
+          <View style={styles.textContainer}>
+            <Text style={[styles.pageTitle, { color: colors.headerText }]}>
+              {page.title}
+            </Text>
 
-              {/* Content */}
-              <View style={styles.textContainer}>
-                <Text style={styles.pageTitle}>{page.title}</Text>
-                <Text style={styles.pageSubtitle}>{page.subtitle}</Text>
-                <Text style={styles.pageDescription}>{page.description}</Text>
-              </View>
-            </Animated.View>
-          </LinearGradient>
-        </LinearGradient>
+            {/* Signature Gradient Underline */}
+            <LinearGradient
+              colors={gradientUnderline}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.underline}
+            />
+
+            <Text style={[styles.pageSubtitle, { color: isDark ? '#93c5fd' : '#2563eb' }]}>
+              {page.subtitle}
+            </Text>
+
+            <Text
+              style={[
+                styles.pageDescription,
+                {
+                  color: isDark ? 'rgba(255, 255, 255, 0.78)' : '#475569',
+                },
+              ]}
+            >
+              {page.description}
+            </Text>
+          </View>
+        </Animated.View>
       </View>
     );
   };
 
   return (
     <View style={styles.container}>
+      {/* App Theme Gradient Background */}
+      <LinearGradient
+        colors={colors.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+
       <Animated.ScrollView
         ref={scrollViewRef as any}
         horizontal
@@ -225,60 +236,91 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         {onboardingPages.map(renderPage)}
       </Animated.ScrollView>
 
-      {/* Static bottom controls */}
+      {/* Static Bottom Controls */}
       <View
         pointerEvents="box-none"
         style={[styles.bottomContainer, { paddingBottom: insets.bottom + 20 }]}
       >
         {/* Page Indicators */}
         <View style={styles.indicatorContainer}>
-          {onboardingPages.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.indicator,
-                i === currentPage && styles.indicatorActive
-              ]}
-            />
-          ))}
+          {onboardingPages.map((_, i) => {
+            const isActive = i === currentPage;
+            return isActive ? (
+              <LinearGradient
+                key={i}
+                colors={gradientUnderline}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={[styles.indicator, styles.indicatorActive]}
+              />
+            ) : (
+              <View
+                key={i}
+                style={[
+                  styles.indicator,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.2)'
+                      : 'rgba(21, 49, 209, 0.18)',
+                  },
+                ]}
+              />
+            );
+          })}
         </View>
 
-        {/* Navigation */}
+        {/* Navigation Buttons */}
         <View style={styles.navigationContainer}>
           <TouchableOpacity
             onPress={handlePrevious}
             style={[
               styles.navButton,
               styles.prevButton,
-              currentPage === 0 && styles.navButtonDisabled
+              {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(21, 49, 209, 0.06)',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(21, 49, 209, 0.16)',
+                opacity: currentPage === 0 ? 0.3 : 1,
+              },
             ]}
             disabled={currentPage === 0}
           >
             <MaterialIcons
               name="chevron-left"
               size={22}
-              color={currentPage === 0 ? 'rgba(21, 49, 209, 0.3)' : '#1531d1'}
+              color={isDark ? '#FFFFFF' : '#1531d1'}
             />
-            <Text style={[
-              styles.navButtonText,
-              currentPage === 0 && styles.navButtonTextDisabled
-            ]}>
+            <Text
+              style={[
+                styles.prevButtonText,
+                { color: isDark ? '#FFFFFF' : '#1531d1' },
+              ]}
+            >
               {Strings.onboarding.previous}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={handleNext}
-            style={[styles.navButton, styles.nextButton]}
+            activeOpacity={0.85}
+            style={styles.nextButtonWrapper}
           >
-            <Text style={styles.nextButtonText}>
-              {currentPage === onboardingPages.length - 1 ? Strings.onboarding.getStarted : Strings.onboarding.next}
-            </Text>
-            <MaterialIcons
-              name={currentPage === onboardingPages.length - 1 ? 'check' : 'chevron-right'}
-              size={22}
-              color="#FFFFFF"
-            />
+            <LinearGradient
+              colors={buttonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.nextButtonGradient}
+            >
+              <Text style={styles.nextButtonText}>
+                {currentPage === onboardingPages.length - 1
+                  ? Strings.onboarding.getStarted
+                  : Strings.onboarding.next}
+              </Text>
+              <MaterialIcons
+                name={currentPage === onboardingPages.length - 1 ? 'check' : 'chevron-right'}
+                size={22}
+                color="#FFFFFF"
+              />
+            </LinearGradient>
           </TouchableOpacity>
         </View>
       </View>
@@ -287,14 +329,27 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       <TouchableOpacity
         style={[styles.skipButton, { top: insets.top + 12 }]}
         onPress={onComplete}
+        activeOpacity={0.8}
       >
-        <BlurView intensity={40} style={styles.skipButtonBlur}>
-          <LinearGradient
-            colors={['rgba(21, 49, 209, 0.35)', 'rgba(0, 122, 255, 0.35)']}
-            style={styles.skipButtonGradient}
+        <BlurView
+          intensity={isDark ? 30 : 50}
+          tint={isDark ? 'dark' : 'light'}
+          style={[
+            styles.skipButtonBlur,
+            {
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.07)',
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(21, 49, 209, 0.16)',
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.skipButtonText,
+              { color: isDark ? '#93c5fd' : '#1531d1' },
+            ]}
           >
-            <Text style={styles.skipButtonText}>{Strings.onboarding.skip}</Text>
-          </LinearGradient>
+            {Strings.onboarding.skip}
+          </Text>
         </BlurView>
       </TouchableOpacity>
     </View>
@@ -309,7 +364,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 1000,
-    backgroundColor: '#0a0e27',
   },
   scrollView: {
     flex: 1,
@@ -318,98 +372,55 @@ const styles = StyleSheet.create({
     width: screenWidth,
     flex: 1,
   },
-  pageGradient: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-  overlay: {
-    flex: 1,
-  },
   pageContent: {
     flex: 1,
     alignItems: 'center',
-  },
-  imageContainer: {
-    width: '100%',
-    height: Math.min(screenHeight * 0.30, 240),
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  cardImage: {
-    width: '100%',
-    height: '100%',
-  },
-  imageGradientMask: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '60%',
-  },
-  iconContainer: {
-    marginTop: -28,
-    zIndex: 10,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  iconGradient: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    shadowColor: '#1531d1',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.6,
-    shadowRadius: 10,
-    elevation: 8,
+    paddingHorizontal: 20,
+  },
+  stepBadge: {
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 26,
+  },
+  stepText: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1.2,
   },
   textContainer: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 14,
-    paddingBottom: 8,
-    paddingHorizontal: 28,
+    paddingHorizontal: 20,
   },
   pageTitle: {
-    fontSize: screenHeight < 700 ? 24 : 28,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+    fontSize: screenHeight < 700 ? 28 : 34,
+    fontWeight: '800',
     textAlign: 'center',
-    marginBottom: 6,
     letterSpacing: 0.5,
-    textShadowColor: 'rgba(21, 49, 209, 0.6)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
+  },
+  underline: {
+    height: 3,
+    width: 52,
+    borderRadius: 1.5,
+    marginTop: 10,
+    marginBottom: 12,
   },
   pageSubtitle: {
-    fontSize: screenHeight < 700 ? 14 : 16,
-    color: '#00D4FF',
+    fontSize: screenHeight < 700 ? 15 : 17,
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 14,
     fontWeight: '600',
     letterSpacing: 0.3,
-    textShadowColor: 'rgba(0, 212, 255, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
   pageDescription: {
-    fontSize: screenHeight < 700 ? 13 : 15,
-    color: 'rgba(255,255,255,0.85)',
+    fontSize: screenHeight < 700 ? 14 : 16,
     textAlign: 'center',
-    lineHeight: screenHeight < 700 ? 20 : 22,
+    lineHeight: screenHeight < 700 ? 22 : 25,
     maxWidth: 320,
     letterSpacing: 0.2,
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   bottomContainer: {
     position: 'absolute',
@@ -423,93 +434,78 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
-    gap: 10,
+    gap: 8,
   },
   indicator: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: 'rgba(21, 49, 209, 0.3)',
-    borderWidth: 1,
-    borderColor: 'rgba(21, 49, 209, 0.5)',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   indicatorActive: {
-    backgroundColor: '#1531d1',
-    width: 24,
-    borderColor: '#00D4FF',
-    shadowColor: '#1531d1',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
+    width: 26,
+    height: 8,
+    borderRadius: 4,
   },
   navigationContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    paddingHorizontal: 16,
+    paddingHorizontal: 8,
   },
   navButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: 26,
-    minWidth: 110,
+    borderRadius: 24,
+    minWidth: 105,
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
-  prevButton: {
-    backgroundColor: 'rgba(21, 49, 209, 0.15)',
-    borderColor: 'rgba(21, 49, 209, 0.5)',
+  prevButton: {},
+  prevButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginHorizontal: 3,
   },
-  nextButton: {
-    backgroundColor: '#1531d1',
-    borderColor: '#00D4FF',
+  nextButtonWrapper: {
+    borderRadius: 24,
+    overflow: 'hidden',
     shadowColor: '#1531d1',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.6,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 6,
   },
-  navButtonDisabled: {
-    backgroundColor: 'rgba(21, 49, 209, 0.1)',
-    borderColor: 'rgba(21, 49, 209, 0.2)',
-  },
-  navButtonText: {
-    color: '#1531d1',
-    fontSize: 15,
-    fontWeight: '600',
-    marginHorizontal: 4,
-  },
-  navButtonTextDisabled: {
-    color: 'rgba(21, 49, 209, 0.3)',
+  nextButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    minWidth: 125,
+    justifyContent: 'center',
   },
   nextButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
     marginHorizontal: 4,
   },
   skipButton: {
     position: 'absolute',
-    right: 20,
+    right: 18,
     zIndex: 20,
   },
   skipButtonBlur: {
-    borderRadius: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 7,
+    borderRadius: 18,
+    borderWidth: 1,
     overflow: 'hidden',
   },
-  skipButtonGradient: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 212, 255, 0.6)',
-  },
   skipButtonText: {
-    color: '#00D4FF',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.3,
   },

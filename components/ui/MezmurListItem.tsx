@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/hooks/useTheme';
 import { useMezmur } from '@/hooks/useMezmur';
 import { Mezmur } from '@/types';
@@ -52,22 +53,30 @@ export default function MezmurListItem({
       onPress={showCheckbox ? handleSelect : onPress}
       activeOpacity={0.7}
     >
+      {/* Ambient Gradient Glow */}
+      <LinearGradient
+        colors={isDark 
+          ? ['rgba(37, 99, 235, 0.10)', 'rgba(99, 102, 241, 0.03)', 'transparent'] 
+          : ['rgba(21, 49, 209, 0.06)', 'rgba(96, 165, 250, 0.02)', 'transparent']
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.85, y: 0.85 }}
+        style={styles.cardGradient}
+        pointerEvents="none"
+      />
+
       {/* Number Badge */}
       {number !== undefined && (
-        <View style={[
-          styles.numberBadge,
-          {
-            backgroundColor: isDark ? 'rgba(96, 165, 250, 0.12)' : 'rgba(21, 49, 209, 0.08)',
-            borderColor: isDark ? 'rgba(96, 165, 250, 0.25)' : 'rgba(21, 49, 209, 0.18)',
-          }
-        ]}>
-          <Text style={[
-            styles.numberText,
-            { color: isDark ? '#93c5fd' : colors.primary }
-          ]}>
+        <LinearGradient
+          colors={isDark ? ['#2563eb', '#1d4ed8'] : ['#1531d1', '#2563eb']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.numberBadge}
+        >
+          <Text style={styles.numberText}>
             {number}
           </Text>
-        </View>
+        </LinearGradient>
       )}
 
       {showCheckbox && (
@@ -82,7 +91,7 @@ export default function MezmurListItem({
 
       <View style={[styles.content, { marginLeft: (number !== undefined || showCheckbox) ? 0 : 16 }]}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
+          <Text style={[styles.title, { color: isDark ? '#93c5fd' : '#1531d1' }]} numberOfLines={2}>
             {mezmur.title}
           </Text>
           <View style={styles.indicators}>
@@ -98,7 +107,18 @@ export default function MezmurListItem({
           </View>
         </View>
 
-        <Text style={[styles.description, { color: colors.textSecondary }]} numberOfLines={2}>
+        {/* Gradient Accent Underline */}
+        <LinearGradient
+          colors={isDark 
+            ? ['#60a5fa', '#93c5fd', '#bfdbfe', 'transparent'] 
+            : ['#1531d1', '#3b82f6', '#93c5fd', 'transparent']
+          }
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.titleGradientUnderline}
+        />
+
+        <Text style={[styles.description, { color: isDark ? 'rgba(255, 255, 255, 0.62)' : '#64748B' }]} numberOfLines={2}>
           {mezmur.first_line || mezmur.description}
         </Text>
       </View>
@@ -162,11 +182,20 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginVertical: 5,
     borderWidth: 1,
+    overflow: 'hidden',
+    position: 'relative',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 2,
+  },
+  cardGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   numberBadge: {
     width: 32,
@@ -176,11 +205,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
     marginTop: 2,
-    borderWidth: 1,
   },
   numberText: {
     fontSize: 13,
     fontWeight: '700',
+    color: '#FFFFFF',
   },
   checkbox: {
     marginRight: 12,
@@ -193,14 +222,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   title: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.15,
     flex: 1,
     marginRight: 8,
     lineHeight: 22,
+  },
+  titleGradientUnderline: {
+    height: 2,
+    width: 36,
+    borderRadius: 1,
+    marginTop: 2,
+    marginBottom: 5,
   },
   indicators: {
     flexDirection: 'row',

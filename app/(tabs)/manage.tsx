@@ -27,6 +27,10 @@ interface ManageSectionProps {
 function ManageSection({ title, icon, count, onPress, color }: ManageSectionProps) {
   const { colors, isDark } = useTheme();
 
+  const iconColor = color || (isDark ? '#93c5fd' : '#1531d1');
+  const iconBg = isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(21, 49, 209, 0.08)';
+  const iconBorder = isDark ? 'rgba(96, 165, 250, 0.28)' : 'rgba(21, 49, 209, 0.18)';
+
   return (
     <TouchableOpacity
       style={[
@@ -42,11 +46,11 @@ function ManageSection({ title, icon, count, onPress, color }: ManageSectionProp
       <View style={[
         styles.sectionIcon,
         {
-          backgroundColor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(21, 49, 209, 0.08)',
-          borderColor: isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(21, 49, 209, 0.15)',
+          backgroundColor: iconBg,
+          borderColor: iconBorder,
         }
       ]}>
-        <MaterialIcons name={icon as any} size={22} color={isDark ? '#F59E0B' : (color || colors.primary)} />
+        <MaterialIcons name={icon as any} size={22} color={iconColor} />
       </View>
       <View style={styles.sectionContent}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
@@ -111,10 +115,9 @@ export default function ManagePage() {
           <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.myContent}</Text>
           <ManageSection
             title={Strings.manage.myMezmurs}
-            icon="person"
+            icon="library-music"
             count={userMezmurs.length}
             onPress={handleUserMezmursPress}
-            color="#FFD700"
           />
         </View>
 
@@ -125,7 +128,6 @@ export default function ManagePage() {
             title={`${Strings.manage.themePrefix}: ${settings.themeMode === 'auto' ? Strings.manage.themeAuto : settings.themeMode === 'dark' ? Strings.manage.themeDark : Strings.manage.themeLight}`}
             icon="palette"
             onPress={handleThemePress}
-            color="#FFD700"
           />
         </View>
 
@@ -145,8 +147,8 @@ export default function ManagePage() {
               style={[
                 styles.socialIcon,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(21, 49, 209, 0.04)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.1)',
                 }
               ]}
               onPress={() =>
@@ -160,8 +162,8 @@ export default function ManagePage() {
               style={[
                 styles.socialIcon,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(21, 49, 209, 0.04)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.1)',
                 }
               ]}
               onPress={() => handleSocialMediaPress('https://tiktok.com/@felege_birhan27')}
@@ -173,8 +175,8 @@ export default function ManagePage() {
               style={[
                 styles.socialIcon,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(21, 49, 209, 0.04)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.1)',
                 }
               ]}
               onPress={() => handleSocialMediaPress('https://instagram.com/felegebirhan27')}
@@ -186,8 +188,8 @@ export default function ManagePage() {
               style={[
                 styles.socialIcon,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(21, 49, 209, 0.04)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 49, 209, 0.1)',
                 }
               ]}
               onPress={() => handleSocialMediaPress('https://t.me/felegebirhan27')}
@@ -201,7 +203,7 @@ export default function ManagePage() {
         {/* ABOUT */}
         <View style={styles.group}>
           <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>{Strings.manage.information}</Text>
-          <ManageSection title={Strings.manage.about} icon="info" onPress={handleAboutPress} color="#FFD700" />
+          <ManageSection title={Strings.manage.about} icon="info" onPress={handleAboutPress} />
         </View>
       </ScrollView>
 

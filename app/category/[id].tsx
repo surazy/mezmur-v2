@@ -23,7 +23,7 @@ import { PDFService } from '@/services/pdfService';
 import { Strings } from '@/constants/strings';
 
 export default function CategoryPage() {
-  const { colors, settings } = useTheme();
+  const { colors, settings, isDark } = useTheme();
   const { getMezmursByCategory } = useMezmur();
   const insets = useSafeAreaInsets();
   const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
@@ -189,9 +189,18 @@ export default function CategoryPage() {
           </TouchableOpacity>
 
           <View style={styles.headerText}>
-            <Text style={[styles.headerTitle, { color: colors.headerText }]} numberOfLines={1}>
+            <Text style={[styles.headerTitle, { color: isDark ? '#93c5fd' : colors.headerText }]} numberOfLines={1}>
               {decodeURIComponent(name || '')}
             </Text>
+            <LinearGradient
+              colors={isDark 
+                ? ['#60a5fa', '#93c5fd', '#bfdbfe', 'transparent'] 
+                : ['#1531d1', '#3b82f6', '#93c5fd', 'transparent']
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.headerTitleUnderline}
+            />
             <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]}>
               {Strings.category.mezmurCount(mezmurs.length)}
             </Text>
@@ -323,8 +332,14 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 19,
     fontWeight: '700',
-    marginBottom: 2,
     letterSpacing: 0.3,
+  },
+  headerTitleUnderline: {
+    height: 2,
+    width: 38,
+    borderRadius: 1,
+    marginTop: 2,
+    marginBottom: 3,
   },
   headerSubtitle: {
     fontSize: 13,

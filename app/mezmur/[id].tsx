@@ -185,7 +185,8 @@ export default function MezmurDetailPage() {
     index,
   });
 
-  const renderMezmurItem = ({ item: currentMezmur }: ListRenderItemInfo<Mezmur>) => {
+  const renderMezmurItem = ({ item: currentMezmur, index }: ListRenderItemInfo<Mezmur>) => {
+    const itemNumber = index + 1;
     return (
       <View style={{ width: SCREEN_WIDTH, flex: 1 }}>
         {/* Content */}
@@ -201,6 +202,22 @@ export default function MezmurDetailPage() {
               borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(21, 49, 209, 0.08)',
             }
           ]}>
+            {/* Title Header with Gradient Blue */}
+            <View style={styles.lyricsTitleContainer}>
+              <Text style={[styles.lyricsTitle, { color: isDark ? '#93c5fd' : '#1531d1' }]}>
+                {currentMezmur.title}
+              </Text>
+              <LinearGradient
+                colors={isDark 
+                  ? ['#60a5fa', '#93c5fd', '#bfdbfe', 'transparent'] 
+                  : ['#1531d1', '#3b82f6', '#93c5fd', 'transparent']
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.lyricsTitleUnderline}
+              />
+            </View>
+
             <Text style={[
               styles.lyricsText,
               {
@@ -249,6 +266,11 @@ export default function MezmurDetailPage() {
 
 
 
+  const activeIndex = activeMezmur 
+    ? categoryMezmurs.findIndex(m => m.id === activeMezmur.id) 
+    : currentIndex;
+  const activeNumber = activeIndex >= 0 ? activeIndex + 1 : undefined;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Seamless Blending Gradient Header */}
@@ -270,9 +292,40 @@ export default function MezmurDetailPage() {
           </TouchableOpacity>
 
           <View style={styles.headerText}>
-            <Text style={[styles.headerTitle, { color: colors.headerText }]} numberOfLines={1}>
-              {activeMezmur.title}
-            </Text>
+            <View style={styles.headerTitleRow}>
+              {activeNumber !== undefined && (
+                <LinearGradient
+                  colors={isDark 
+                    ? ['rgba(96, 165, 250, 0.22)', 'rgba(37, 99, 235, 0.10)'] 
+                    : ['rgba(21, 49, 209, 0.12)', 'rgba(96, 165, 250, 0.04)']
+                  }
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[
+                    styles.headerNumberBadge,
+                    {
+                      borderColor: isDark ? 'rgba(96, 165, 250, 0.35)' : 'rgba(21, 49, 209, 0.22)',
+                    }
+                  ]}
+                >
+                  <Text style={[styles.headerNumberText, { color: isDark ? '#93c5fd' : '#1531d1' }]}>
+                    #{activeNumber}
+                  </Text>
+                </LinearGradient>
+              )}
+              <Text style={[styles.headerTitle, { color: isDark ? '#93c5fd' : colors.headerText }]} numberOfLines={1}>
+                {activeMezmur.title}
+              </Text>
+            </View>
+            <LinearGradient
+              colors={isDark 
+                ? ['#60a5fa', '#93c5fd', '#bfdbfe', 'transparent'] 
+                : ['#1531d1', '#3b82f6', '#93c5fd', 'transparent']
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.headerTitleUnderline}
+            />
             {activeMezmur.first_line && (
               <Text style={[styles.headerSubtitle, { color: colors.headerTextSecondary }]} numberOfLines={1}>
                 {activeMezmur.first_line}
@@ -434,11 +487,36 @@ const styles = StyleSheet.create({
   headerText: {
     flex: 1,
   },
+  headerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerNumberBadge: {
+    height: 24,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerNumberText: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
   headerTitle: {
     fontSize: 19,
     fontWeight: '700',
-    marginBottom: 2,
     letterSpacing: 0.3,
+    flex: 1,
+  },
+  headerTitleUnderline: {
+    height: 2,
+    width: 38,
+    borderRadius: 1,
+    marginTop: 2,
+    marginBottom: 3,
   },
   headerSubtitle: {
     fontSize: 13,
@@ -536,6 +614,23 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginBottom: 24,
     borderWidth: 1,
+  },
+  lyricsTitleContainer: {
+    alignItems: 'center',
+    marginBottom: 22,
+    paddingBottom: 4,
+  },
+  lyricsTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    textAlign: 'center',
+    letterSpacing: 0.3,
+    marginBottom: 6,
+  },
+  lyricsTitleUnderline: {
+    height: 2.5,
+    width: 56,
+    borderRadius: 1.5,
   },
   lyricsText: {
     textAlign: 'center',

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,6 +8,7 @@ import {
   ImageBackground,
   Dimensions,
   Platform,
+  Easing,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -30,6 +31,33 @@ export default function HomePage() {
   const insets = useSafeAreaInsets();
   const [showSearch, setShowSearch] = useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const spinAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    let animation: Animated.CompositeAnimation | null = null;
+    if (syncing) {
+      spinAnim.setValue(0);
+      animation = Animated.loop(
+        Animated.timing(spinAnim, {
+          toValue: 1,
+          duration: 900,
+          easing: Easing.linear,
+          useNativeDriver: true,
+        })
+      );
+      animation.start();
+    } else {
+      spinAnim.setValue(0);
+    }
+    return () => {
+      if (animation) animation.stop();
+    };
+  }, [syncing]);
+
+  const spin = spinAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
 
   const handleCategoryPress = (category: CategoryInfo) => {
     router.push({
@@ -204,19 +232,41 @@ export default function HomePage() {
         {/* Floating buttons */}
         <View style={[styles.headerActions, { top: insets.top + 8 }]}>
           <TouchableOpacity
-            style={styles.headerButton}
+            style={[
+              styles.headerButton,
+              {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(21, 49, 209, 0.12)',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(21, 49, 209, 0.22)',
+              }
+            ]}
             onPress={handleSync}
             disabled={syncing}
             activeOpacity={0.7}
           >
-            <MaterialIcons name="refresh" size={22} color="#fff" />
+            <Animated.View style={{ transform: [{ rotate: spin }] }}>
+              <MaterialIcons
+                name="refresh"
+                size={22}
+                color={isDark ? '#FFFFFF' : colors.headerButtonColor}
+              />
+            </Animated.View>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.headerButton}
+            style={[
+              styles.headerButton,
+              {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(21, 49, 209, 0.12)',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(21, 49, 209, 0.22)',
+              }
+            ]}
             onPress={() => setShowSearch(true)}
             activeOpacity={0.7}
           >
-            <MaterialIcons name="search" size={22} color="#fff" />
+            <MaterialIcons
+              name="search"
+              size={22}
+              color={isDark ? '#FFFFFF' : colors.headerButtonColor}
+            />
           </TouchableOpacity>
         </View>
       </Animated.View>
@@ -299,11 +349,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(0,0,0,0.4)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
   },
   scrollView: { flex: 1 },
 });

@@ -42,8 +42,11 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
 
   useEffect(() => {
     if (query.trim()) {
-      const searchResults = searchMezmurs(query);
-      setResults(searchResults);
+      const timer = setTimeout(() => {
+        const searchResults = searchMezmurs(query);
+        setResults(searchResults);
+      }, 150);
+      return () => clearTimeout(timer);
     } else {
       setResults([]);
     }
@@ -162,7 +165,7 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
               style={[styles.searchInput, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}
               value={query}
               onChangeText={setQuery}
-              placeholder="Search mezmurs..."
+              placeholder="መዝሙር ፈልግ..."
               placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.4)'}
               autoFocus
             />
@@ -197,7 +200,7 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
               <View style={styles.emptyState}>
                 <MaterialIcons name="search-off" size={48} color={colors.textSecondary} />
                 <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                  No mezmurs found for "{query}"
+                   "{query}"  የሚል መዝሙር የለም
                 </Text>
               </View>
             }
@@ -205,9 +208,9 @@ export default function SearchOverlay({ visible, onClose, onMezmurPress }: Searc
         ) : recentSearches.length > 0 ? (
           <View style={styles.recentContainer}>
             <View style={styles.recentHeader}>
-              <Text style={[styles.recentTitle, { color: colors.text }]}>Recent Searches</Text>
+              <Text style={[styles.recentTitle, { color: colors.text }]}>የቅርብ ጊዜ ፍለጋዎች</Text>
               <TouchableOpacity onPress={clearRecentSearches}>
-                <Text style={[styles.clearText, { color: colors.primary }]}>Clear All</Text>
+                <Text style={[styles.clearText, { color: colors.primary }]}>አጽዳ</Text>
               </TouchableOpacity>
             </View>
             <FlatList

@@ -33,176 +33,207 @@ export class PDFService {
   }
 
   private static generateCSS(options: PDFExportOptions = {}, watermarkUri = '') {
-    const { fontSize = 16, darkMode = false } = options;
+    const { fontSize = 13, darkMode = false } = options;
     return `
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap');
         
         * {
           margin: 0;
           padding: 0;
           box-sizing: border-box;
         }
-        
-        body {
-          font-family: 'Noto Sans Ethiopic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-          font-size: ${fontSize}px;
-          line-height: 1.6;
-          color: ${darkMode ? '#FFFFFF' : '#1A1A1A'};
-          background-color: ${darkMode ? '#000000' : '#FFFFFF'};
-          padding: 20px;
-          max-width: 800px;
-          margin: 0 auto;
+
+        @page {
+          size: A4 portrait;
+          margin: 14mm 12mm 14mm 12mm;
         }
         
-          /* 🌊 Logo watermark */
-        ${watermarkUri
-        ? `
+        body {
+          font-family: 'Noto Sans Ethiopic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-size: ${fontSize}px;
+          line-height: 1.65;
+          color: ${darkMode ? '#F3F4F6' : '#1F2937'};
+          background-color: ${darkMode ? '#0B0F19' : '#FFFFFF'};
+          padding: 0;
+          margin: 0;
+          width: 100%;
+        }
+        
+        /* 🌊 Centered subtle watermark */
+        ${watermarkUri ? `
         body::before {
           content: "";
           position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 280px;
+          height: 280px;
           background-image: url('${watermarkUri}');
           background-repeat: no-repeat;
           background-position: center center;
-          background-size: 320px;
-          opacity: 0.08;
+          background-size: contain;
+          opacity: 0.05;
           z-index: -1;
-          transform: rotate(-20deg);
-        }`
-        : ''}
+          pointer-events: none;
+        }` : ''}
 
-
-        .header {
-  background-color: ${darkMode ? '#111111' : '#FFF8E1'};
-  border-bottom: 1px solid #FFD700;
-  border-radius: 8px;
-  padding: 12px 0;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
+        /* 📜 Header spanning full width */
+        .doc-header {
+          border-bottom: 1.5px solid ${darkMode ? 'rgba(147, 197, 253, 0.3)' : 'rgba(21, 49, 209, 0.2)'};
+          padding-bottom: 10px;
+          margin-bottom: 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
         
-        .app-title {
-          font-size: 22px;
-          font-weight: bold;
-          color: #FFD700;
-          margin-bottom: 4px;
+        .app-brand {
+          font-size: 18px;
+          font-weight: 700;
+          color: ${darkMode ? '#93c5fd' : '#1531d1'};
+          letter-spacing: 0.5px;
         }
         
         .export-date {
           font-size: 11px;
-          color: ${darkMode ? '#B8B8B8' : '#666666'};
+          color: ${darkMode ? '#9CA3AF' : '#6B7280'};
         }
         
-        .mezmur-container {
-          margin-bottom: 40px;
-          page-break-inside: avoid;
+        .collection-banner {
+          text-align: center;
+          margin-bottom: 16px;
+          padding: 8px 16px;
+          background: ${darkMode ? 'rgba(59, 130, 246, 0.1)' : '#EEF2FF'};
+          border: 1px solid ${darkMode ? 'rgba(59, 130, 246, 0.25)' : 'rgba(21, 49, 209, 0.2)'};
+          border-radius: 8px;
+        }
+        
+        .collection-title {
+          font-size: 15px;
+          font-weight: 700;
+          color: ${darkMode ? '#93c5fd' : '#1531d1'};
+        }
+
+        /* 📰 Continuous 2-column layout */
+        .columns-container {
+          column-count: 2;
+          column-gap: 26px;
+          column-rule: 1px solid ${darkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgba(21, 49, 209, 0.12)'};
+          column-fill: auto;
+          text-align: left;
+        }
+
+        .mezmur-block {
+          margin-bottom: 16px;
+          break-inside: auto;
+        }
+
+        .mezmur-header-block {
+          text-align: center;
+          margin-bottom: 10px;
+          break-after: avoid;
+          page-break-after: avoid;
         }
         
         .mezmur-title {
-          font-size: ${fontSize + 4}px;
-          font-weight: bold;
-          color: #FFD700;
-          margin-bottom: 15px;
-          text-align: center;
-          padding: 10px 0;
-          border-bottom: 1px solid ${darkMode ? '#333333' : '#E5E5E5'};
+          font-size: ${fontSize + 2}px;
+          font-weight: 700;
+          color: ${darkMode ? '#93c5fd' : '#1531d1'};
+          margin-bottom: 4px;
+          line-height: 1.35;
+          break-after: avoid;
         }
-        
-        .mezmur-meta {
-          background-color: ${darkMode ? '#1A1A1A' : '#F8F9FA'};
-          padding: 15px;
-          border-radius: 8px;
-          margin-bottom: 20px;
-          border-left: 4px solid #FFD700;
-        }
-        
-        .meta-item {
-          margin-bottom: 8px;
-          display: flex;
-          align-items: center;
-        }
-        
-        .meta-label {
-          font-weight: bold;
-          color: #FFD700;
-          margin-right: 10px;
-          min-width: 80px;
-        }
-        
-        .meta-value {
-          color: ${darkMode ? '#FFFFFF' : '#1A1A1A'};
+
+        .mezmur-badge {
+          display: inline-block;
+          font-size: 10px;
+          font-weight: 600;
+          color: ${darkMode ? '#93c5fd' : '#1531d1'};
+          background: ${darkMode ? 'rgba(59, 130, 246, 0.15)' : '#EEF2FF'};
+          border: 1px solid ${darkMode ? 'rgba(59, 130, 246, 0.3)' : 'rgba(21, 49, 209, 0.2)'};
+          padding: 2px 8px;
+          border-radius: 10px;
+          margin-top: 2px;
+          break-after: avoid;
         }
         
         .mezmur-content {
-          background-color: ${darkMode ? '#1A1A1A' : '#FFFFFF'};
-          padding: 20px;
-          border-radius: 8px;
-          border: 1px solid ${darkMode ? '#333333' : '#E5E5E5'};
           white-space: pre-wrap;
           font-size: ${fontSize}px;
-          line-height: 1.8;
+          line-height: 1.7;
+          color: ${darkMode ? '#F3F4F6' : '#1F2937'};
           text-align: left;
           direction: ltr;
+          font-family: inherit;
         }
         
         .audio-info {
-          background-color: #FFD700;
-          color: #000000;
-          padding: 10px 15px;
-          border-radius: 20px;
-          font-size: ${fontSize - 2}px;
+          background: ${darkMode ? 'rgba(59, 130, 246, 0.12)' : '#F0F5FF'};
+          color: ${darkMode ? '#93c5fd' : '#1531d1'};
+          border: 1px solid ${darkMode ? 'rgba(59, 130, 246, 0.25)' : 'rgba(21, 49, 209, 0.2)'};
+          padding: 3px 10px;
+          border-radius: 12px;
+          font-size: 10px;
           font-weight: 500;
           display: inline-block;
-          margin-top: 10px;
+          margin-top: 8px;
+          break-inside: avoid;
         }
         
-        .page-break {
-          page-break-before: always;
+        /* 🌈 Gradient divider between continuous mezmurs */
+        .mezmur-divider {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 22px 0 18px 0;
+          break-inside: avoid;
+          break-after: avoid;
+          page-break-after: avoid;
+        }
+
+        .mezmur-divider-line {
+          height: 2px;
+          flex: 1;
+          background: ${darkMode 
+            ? 'linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.6) 50%, transparent 100%)' 
+            : 'linear-gradient(90deg, transparent 0%, rgba(21, 49, 209, 0.5) 50%, transparent 100%)'};
+          border-radius: 2px;
+        }
+
+        .mezmur-divider-icon {
+          margin: 0 10px;
+          font-size: 10px;
+          color: ${darkMode ? '#93c5fd' : '#1531d1'};
+          opacity: 0.8;
         }
         
         .footer {
           text-align: center;
-          margin-top: 40px;
-          padding-top: 20px;
-          border-top: 1px solid ${darkMode ? '#333333' : '#E5E5E5'};
-          font-size: ${fontSize - 2}px;
-          color: ${darkMode ? '#B8B8B8' : '#666666'};
-        }
-        
-        .collection-title {
-          font-size: ${fontSize + 6}px;
-          font-weight: bold;
-          color: #FFD700;
-          text-align: center;
-          margin-bottom: 30px;
-          padding: 20px 0;
-          border: 2px solid #FFD700;
-          border-radius: 8px;
-          background-color: ${darkMode ? '#1A1A1A' : '#FFFBF0'};
+          margin-top: 24px;
+          padding-top: 12px;
+          border-top: 1px solid ${darkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)'};
+          font-size: 11px;
+          color: ${darkMode ? '#9CA3AF' : '#6B7280'};
         }
         
         @media print {
           body { margin: 0; }
-          .page-break { page-break-before: always; }
         }
       </style>
     `;
   }
 
-  private static generateSingleMezmurHTML(mezmur: Mezmur, options: PDFExportOptions = {}) {
-    const css = this.generateCSS(options);
+  private static generateSingleMezmurHTML(mezmur: Mezmur, options: PDFExportOptions = {}, watermarkUri = '') {
+    const css = this.generateCSS(options, watermarkUri);
     const currentDate = new Date().toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     });
 
-    const audioInfo = mezmur.audio_url ? `
+    const audioInfo = mezmur.audio_url && options.includeAudio !== false ? `
       <div class="audio-info">
         🎵 Audio Available${mezmur.audio_duration ? ` (${Math.floor(mezmur.audio_duration / 60)}:${String(mezmur.audio_duration % 60).padStart(2, '0')})` : ''}
       </div>
@@ -217,31 +248,20 @@ export class PDFService {
         ${css}
       </head>
       <body>
-        <div class="header">
-          <div class="app-title">ፈለገ መዝሙራት</div>
+        <div class="doc-header">
+          <div class="app-brand">ፈለገ መዝሙራት</div>
           <div class="export-date">Exported on ${currentDate}</div>
         </div>
         
-        <div class="mezmur-container">
-          <h1 class="mezmur-title">${mezmur.title}</h1>
-          
-          ${options.includeMetadata !== false ? `
-          <div class="mezmur-meta">
-            
-            
-           
-            ${mezmur.isUserAdded ? `
-            <div class="meta-item">
-              <span class="meta-label">Source:</span>
-              <span class="meta-value" style="color: #FFA500;">User Added</span>
+        <div class="columns-container">
+          <div class="mezmur-block">
+            <div class="mezmur-header-block">
+              <h1 class="mezmur-title">${mezmur.title}</h1>
             </div>
-            ` : ''}
+            
+            <div class="mezmur-content">${mezmur.content}</div>
+            ${audioInfo}
           </div>
-          ` : ''}
-          
-          <div class="mezmur-content">${mezmur.content}</div>
-          
-          ${options.includeAudio !== false && mezmur.audio_url ? audioInfo : ''}
         </div>
         
         <div class="footer">
@@ -252,8 +272,8 @@ export class PDFService {
     `;
   }
 
-  private static generateMultipleMezmurasHTML(mezmurs: Mezmur[], title: string, options: PDFExportOptions = {}) {
-    const css = this.generateCSS(options);
+  private static generateMultipleMezmurasHTML(mezmurs: Mezmur[], title: string, options: PDFExportOptions = {}, watermarkUri = '') {
+    const css = this.generateCSS(options, watermarkUri);
     const currentDate = new Date().toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -267,15 +287,25 @@ export class PDFService {
         </div>
       ` : '';
 
+      const divider = index < mezmurs.length - 1 ? `
+        <div class="mezmur-divider">
+          <div class="mezmur-divider-line"></div>
+          <span class="mezmur-divider-icon">✦</span>
+          <div class="mezmur-divider-line"></div>
+        </div>
+      ` : '';
+
       return `
-        <div class="mezmur-container${index > 0 ? ' page-break' : ''}">
-          <h2 class="mezmur-title">${mezmur.title}</h2>
-          
-         
+        <div class="mezmur-block">
+          <div class="mezmur-header-block">
+            <h2 class="mezmur-title">${mezmur.title}</h2>
+            <span class="mezmur-badge">#${index + 1}</span>
+          </div>
           
           <div class="mezmur-content">${mezmur.content}</div>
           ${audioInfo}
         </div>
+        ${divider}
       `;
     }).join('');
 
@@ -288,18 +318,23 @@ export class PDFService {
         ${css}
       </head>
       <body>
-        <div class="header">
-          <div class="app-title">ፈለገ መዝሙራት</div>
+        <div class="doc-header">
+          <div class="app-brand">ፈለገ መዝሙራት</div>
           <div class="export-date">Exported on ${currentDate}</div>
         </div>
         
-        <div class="collection-title">${title}</div>
+        ${title ? `
+        <div class="collection-banner">
+          <div class="collection-title">${title}</div>
+        </div>
+        ` : ''}
         
-        ${mezmurasHTML}
+        <div class="columns-container">
+          ${mezmurasHTML}
+        </div>
         
         <div class="footer">
-          <p>Generated by ፈለገ መዝሙራት</p>
-          <p>Total Mezmurs: ${mezmurs.length}</p>
+          <p>Generated by ፈለገ መዝሙራት • Total Mezmurs: ${mezmurs.length}</p>
         </div>
       </body>
       </html>
@@ -341,7 +376,8 @@ export class PDFService {
     mezmur: Mezmur,
     options: PDFExportOptions = {}
   ): Promise<{ success: boolean; uri?: string; error?: string }> {
-    const html = this.generateSingleMezmurHTML(mezmur, options);
+    const watermarkUri = await this.getBase64Watermark();
+    const html = this.generateSingleMezmurHTML(mezmur, options, watermarkUri);
     const fileName = this.generateFileName(mezmur);
     return this.generatePDF(html, fileName);
   }
@@ -354,7 +390,8 @@ export class PDFService {
     if (mezmurs.length === 0) {
       return { success: false, error: 'No mezmurs selected for export.' };
     }
-    const html = this.generateMultipleMezmurasHTML(mezmurs, title, options);
+    const watermarkUri = await this.getBase64Watermark();
+    const html = this.generateMultipleMezmurasHTML(mezmurs, title, options, watermarkUri);
     const fileName = this.generateFileName(mezmurs);
     return this.generatePDF(html, fileName);
   }
@@ -431,4 +468,4 @@ export class PDFService {
       return `${prefix}_${cleanTitle}_${timestamp}.pdf`;
     }
   }
-}
+}

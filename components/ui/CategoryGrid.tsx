@@ -59,6 +59,7 @@ const CategoryCard = React.memo(({ item, count, onPress, colors, isDark }: Categ
         style={[
           styles.categoryCard,
           { 
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.06)',
             shadowColor: isDark ? colors.primary : '#000',
             elevation: isDark ? 8 : 4,
             transform: [{ scale: animatedValue }],
@@ -74,29 +75,33 @@ const CategoryCard = React.memo(({ item, count, onPress, colors, isDark }: Categ
           <LinearGradient
             colors={
               isDark 
-                ? ['rgba(0,0,0,0.5)', 'rgba(0,0,0,0.8)']
-                : ['rgba(0,0,0,0.2)', 'rgba(0,0,0,0.5)']
+                ? ['rgba(0,0,0,0.2)', 'rgba(10, 20, 50, 0.65)', 'rgba(0,0,0,0.92)']
+                : ['rgba(0,0,0,0.1)', 'rgba(16, 36, 130, 0.35)', 'rgba(0,0,0,0.85)']
             }
             style={styles.overlay}
           >
             <View style={styles.cardContent}>
               <Text 
-                style={[
-                  styles.categoryName, 
-                  { color: '#FFD700', textShadowColor: 'rgba(0,0,0,0.9)' }
-                ]}
+                style={styles.categoryName}
                 numberOfLines={2}
               >
                 {item.name}
               </Text>
-              <Text 
-                style={[
-                  styles.categoryCount,
-                  { color: '#FFD700', textShadowColor: 'rgba(0,0,0,0.8)' }
-                ]}
-              >
-                {count} መዝሙራት
-              </Text>
+
+              <LinearGradient
+                colors={isDark 
+                  ? ['#60a5fa', '#93c5fd', '#bfdbfe', 'transparent'] 
+                  : ['#38bdf8', '#60a5fa', '#93c5fd', 'transparent']
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.categoryTitleUnderline}
+              />
+              <View style={styles.countBadge}>
+                <Text style={styles.categoryCount}>
+                  {count} መዝሙራት
+                </Text>
+              </View>
             </View>
           </LinearGradient>
         </ImageBackground>
@@ -139,6 +144,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderRadius: 16,
     overflow: 'hidden',
+    borderWidth: 1,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -155,17 +161,34 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   categoryName: {
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 4,
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#93c5fd',
+    letterSpacing: 0.3,
+    textShadowColor: 'rgba(0, 0, 0, 0.95)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 3,
+  },
+  categoryTitleUnderline: {
+    height: 2.5,
+    width: 42,
+    borderRadius: 1.5,
+    marginTop: 3,
+    marginBottom: 8,
+  },
+  countBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
   },
   categoryCount: {
-    fontSize: 14,
-    fontWeight: '500',
-    opacity: 0.9,
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    letterSpacing: 0.2,
   },
 });

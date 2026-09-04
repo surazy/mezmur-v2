@@ -3,7 +3,8 @@ import { CategoryInfo, MezmurCategory } from '@/types';
 export const CATEGORIES: CategoryInfo[] = [
   {
     id: 'yohanes',
-    name: 'የዐውደ ዓመት መዝሙራት(ቅዱስ ዮሐንስ)',
+    name: 'የዐውደ ዓመት መዝሙራት \n(ቅዱስ ዮሐንስ)'
+    ,
     description: 'Annual cycle songs of St. John',
     icon: 'calendar-today',
     image: require('@/assets/images/categories/yohaans.png'),
