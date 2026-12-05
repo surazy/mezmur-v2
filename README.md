@@ -77,9 +77,7 @@ types/                  # TypeScript type definitions
 
 ## Development
 
-```bash
-npm run reset-project   # Clear cache and reset project
-```
+**Caution:** `npm run reset-project` replaces the app with an Expo starter. It prompts to move the current source folders into `app-example` or delete them. It is not a cache-clear command. For troubleshooting, restart Metro with `npx expo start --clear`.
 
 ## License
 
