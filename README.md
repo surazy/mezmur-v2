@@ -71,15 +71,19 @@ types/                  # TypeScript type definitions
 - Favorites with reorder support
 - PDF export with watermark
 - Light/dark/auto theme
-- Offline-first with Supabase sync
+- Offline access to locally stored hymns, with manual catalog sync
 - User-created mezmurs
 - Animated onboarding flow
 
+## Offline catalog and sync
+
+On a fresh install, the app tries to fetch the catalog. If the fetch fails, it stores three sample hymns. A successful but empty catalog response can leave a fresh install with no hymns.
+
+If you first opened the app offline, reconnect and tap the **refresh icon on Home** to fetch the catalog. Reopening alone does not fetch once the samples are stored. Manual sync adds hymns with new IDs; it does not remove the samples or update already-cached hymns with the same ID. See [sync behavior](services/syncService.ts).
+
 ## Development
 
-```bash
-npm run reset-project   # Clear cache and reset project
-```
+**Caution:** `npm run reset-project` replaces the app with an Expo starter. It prompts to move the current source folders into `app-example` or delete them. It is not a cache-clear command. For troubleshooting, restart Metro with `npx expo start --clear`.
 
 ## License
 
